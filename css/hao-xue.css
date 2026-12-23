@@ -175,7 +175,7 @@ p { line-height: 1.4; }
 .head .unit-line, .head .count { color: var(--soft); }
 @container (min-aspect-ratio: 7 / 5) { .head .spelled { justify-content: start; gap: 2px 24px; margin-bottom: 6px; } .heard { justify-items: start; } }
 @container (min-height: 190px) and (min-aspect-ratio: 7 / 5) { .head .script { font-size: clamp(1.375rem, 5.2cqw, 2.125rem); } .heard small { font-size: clamp(1rem, 2.4cqw, 1.25rem); } }
-@container (max-height: 160px) { .head .unit-line { display: none; } }
+@container (max-height: 160px) { .head .unit-line { display: none; } .head .spelled { column-gap: 10px; } .heard small { font-size: 0.875rem; } }
 .lesson { padding-block: 6px 9px; }
 .lesson .name, .main .under { white-space: pre-line; }
 .lesson .name::first-line { font: 500 clamp(1rem, calc(5.1 * var(--w)), 1.5rem)/1.4 var(--script); }
