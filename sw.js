@@ -6,11 +6,11 @@
 // its mark says: right after publishing, a server can still give an old file here and
 // there, and a mix of old and new is never kept. The browser tries again later.
 const PREFIX = "hao_xue-";
-const VERSION = "cb918f9daebd";
+const VERSION = "63c7e625fc48";
 const FILES = {
  "art/mi-day.svg": "13cca7c58e759898",
  "art/mi-night.svg": "2efd77b38c6e5473",
- "css/hao-xue.css": "b57213250bc5e0ff",
+ "css/hao-xue.css": "25775339cf60c86f",
  "data/chars.json": "0fd1eb0a6bdd46c0",
  "data/course.json": "b2cd1d42cc970e2f",
  "data/pinyin.json": "94ebb6ec6397dfdb",
