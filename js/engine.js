@@ -152,7 +152,7 @@ export const buildUnitTest = (db, unit, { seed = 1 } = {}) => {
 export const weakest = (srs, chars, n, seed = 0) => (seed ? shuffled(seed, chars) : chars).toSorted((a, b) => (srs[`c:${a}`]?.box ?? 0) - (srs[`c:${b}`]?.box ?? 0)).slice(0, n);
 /** The characters of the words that a learner has met. */
 export const metChars = (db, { srs, done }) => db.chars.filter((c) => srs[`c:${c.ch}`] || c.words.some((id) => srs[`w:${id}`]) || db.lessons[c.first].id in done).map((c) => c.ch);
-export const AT_ONCE = 6;
+const AT_ONCE = 6;
 /** What to write: 'weakest', 'unit:u4', or one character. */
 export const buildWriting = (db, what, progress) => {
   if (what === 'weakest') { const met = metChars(db, progress); return weakest(progress.srs, met.length ? met : charsOf(db, db.units[0]).map((c) => c.ch), AT_ONCE).map(Q.write); }

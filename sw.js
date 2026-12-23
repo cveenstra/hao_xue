@@ -6,7 +6,7 @@
 // its mark says: right after publishing, a server can still give an old file here and
 // there, and a mix of old and new is never kept. The browser tries again later.
 const PREFIX = "hao_xue-";
-const VERSION = "63c7e625fc48";
+const VERSION = "0ad656f5f393";
 const FILES = {
  "art/mi-day.svg": "13cca7c58e759898",
  "art/mi-night.svg": "2efd77b38c6e5473",
@@ -25,15 +25,15 @@ const FILES = {
  "icons/plate-180.png": "5baf7290c4a4a0be",
  "icons/plate-512.png": "8e0c72e89784c3de",
  "index.html": "b2d58cd4c0227691",
- "js/engine.js": "e3f46c3407348b00",
+ "js/engine.js": "6ee696f1d05faeea",
  "js/hao-xue.js": "fc3993bfa66b558b",
- "js/kinds.js": "5b85e62b203da0df",
+ "js/kinds.js": "d685a2f4b47e709b",
  "js/main.js": "1f584c345c3a2f23",
  "js/orders.js": "2f4c85a6f34a9a63",
  "js/pinyin.js": "595e5a388b0ec7e2",
  "js/saved.js": "16bc81c7adf0be9b",
  "js/sheet.js": "f2320653783efdc9",
- "js/sheets.js": "7395c41c734715fe",
+ "js/sheets.js": "73faf9fb1f2b9597",
  "js/strokes.js": "14f41fcc69516541",
  "js/words.js": "1af2a6c3a26ad5dc",
  "kit/backup.js": "597c8bd94956d2b6",

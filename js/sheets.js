@@ -7,7 +7,7 @@ import { icon } from '../kit/icons.js';
 import { cardLine, cell, large, meter, row, sayButton } from '../kit/parts.js';
 import { brief, charsOf, metChars, PAIRS, toneScore, TONES } from './engine.js';
 import { factsOf } from './kinds.js';
-import { spoken, TONE_NAMES } from './pinyin.js';
+import { spoken } from './pinyin.js';
 import { charSign, contour, contours, line, meaning, mixed, paper, py, reading, sign, textLine, TONE_WORDS, wordSign, zh } from './words.js';
 
 const REPO = 'https://github.com/cveenstra/hao_xue';

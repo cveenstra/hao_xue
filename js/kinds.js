@@ -1,7 +1,7 @@
 // How each kind of step looks: what is asked, the sign, the answers. Pure: a step from
 // engine.js and the learner's settings go in, plain data with HTML in it comes out.
 // The shapes are described in kit/contract.js.
-import { esc, prose } from '../kit/html.js';
+import { prose } from '../kit/html.js';
 import { hear } from '../kit/parts.js';
 import { brief, isBuilt, patternOf, writable } from './engine.js';
 import { checkTyped, marks, TONE_NAMES } from './pinyin.js';
