@@ -2,7 +2,7 @@
 
 Everything a learner sees is either taken from a published source or marked here as written for this app.
 `scripts/build_data.py` rebuilds `data/*.json` from the sources below; `scripts/check-data.mjs` validates the result
-and runs in CI on every push.
+and runs in CI on every push. The numbers on this page are checked against the data (`test/papers.test.mjs`).
 
 ## Words: CC-CEDICT + HSK 2.0
 
@@ -14,7 +14,7 @@ and runs in CI on every push.
   - All 150 HSK 1 words and 152 HSK 2 word entries are included, with 长 split into its two readings.
   - The entry is chosen by the HSK pinyin wherever CC-CEDICT has a matching reading.
 
-Where the HSK list writes a spoken form, CC-CEDICT's citation reading is used. The app shows the spoken form on the card ("Said: …") using the standard sandhi rules (3+3, 不, 一):
+Where the HSK list writes a spoken form, CC-CEDICT's citation reading is used. The app shows the spoken form on the card (“Said …”) using the standard sandhi rules (3+3, 不, 一):
 
 | Word | HSK list | Shown (CC-CEDICT) |
 |---|---|---|
@@ -75,8 +75,9 @@ Every word, sentence and character was read again in December 2026. What was cha
 
 ## Characters, strokes and tracing
 
-- **Stroke order and tracing:** [Hanzi Writer](https://hanziwriter.org) 3.7.2 (MIT, `vendor/LICENSE-hanzi-writer.txt`).
-- **Stroke data:** `hanzi-writer-data` 2.0.1, derived from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and Arphic fonts under the Arphic Public License (`data/ARPHICPL.txt`).
+- **Stroke data:** `hanzi-writer-data` 2.0.1, derived from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and Arphic fonts under the Arphic Public License (`data/ARPHICPL.txt`). It has the shape of every stroke and the line that the pen follows. `data/strokes-1.json` and `data/strokes-2.json` have the characters of this course from it, not changed. The app turns the drawings the right way up when it shows them.
+- **Drawing and watching:** done by the app itself (`kit/`). The first version used Hanzi Writer for it; none of its code is here anymore.
+- **The practice sheet, the seal and the icons:** made of the same strokes (`js/sheet.js`, `scripts/build_icons.mjs`). The squares, the edge of the seal and the grain of the stone at night were drawn for this app (`scripts/build_art.mjs`).
 - **Character details:** meanings, radicals and components come from Make Me a Hanzi's `dictionary.txt`; the short meanings were gone over by hand.
 - **Readings:** each character's reading is the one it has in the course words that contain it.
 
@@ -85,6 +86,18 @@ Every word, sentence and character was read again in December 2026. What was cha
 - **Chart:** lists every toneless syllable that occurs in CC-CEDICT, arranged by initial and final.
 - **Minimal-pair drills:** use single characters looked up in CC-CEDICT under the exact syllable and tone shown.
 - **Tone contour diagrams:** use Chao tone letters (55, 35, 214, 51).
+- **How pinyin sounds:** the comparisons with English were written for this app. They are a first help, not phonetics.
+
+## Fonts
+
+Both are under the SIL Open Font License 1.1 (`fonts/LICENSE.txt`) and are cut down to the characters that the app shows. `npm run fonts` makes them again.
+
+- **LXGW WenKai** 霞鹜文楷 (Copyright LXGW, made from Klee One of the Klee Project), from the npm package `@fontsource/lxgw-wenkai`: the characters and the pinyin. It is a *kai* face, so its characters have the shapes that people write by hand.
+- **Besley** (Copyright 2020 The Besley Project Authors), from `@fontsource-variable/besley`: the English. Its letters are not changed. The height of its lines is: 1.3 instead of 1.68 times its size (`scripts/set_line.mjs`).
+
+## Voice
+
+There are no recordings. The app uses the Chinese voice of the device. Without one it says so, and leaves out the questions that need to be heard.
 
 ## Units
 
