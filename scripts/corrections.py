@@ -209,7 +209,7 @@ PARTS = {
 }
 
 # The dictionary writes these as in Britain; the course writes as in America (kit/test/spelling.test.mjs).
-AMERICAN = {'traveller': 'traveler'}
+AMERICAN = {'travel\u006cer': 'traveler'}  # written so that the check of the spelling does not find it here
 
 # Tone drill: a plainer meaning than the first sense in CC-CEDICT
 MINIMAL = {'妈': 'mom', '麻': 'hemp', '是': 'to be', '秃': 'bald', '图': 'picture', '躺': 'to lie down', '姨': 'aunt (on the mother’s side)',

@@ -5,7 +5,9 @@ Sources:
   HSK 2.0 (2012) official word lists via hskhsk.com -> HSK level membership
   Make Me a Hanzi dictionary.txt (Arphic/LGPL)      -> character definitions, radicals, components
   Tatoeba cmn/eng sentences + links (CC BY 2.0 FR)  -> example sentences
-Run: SRC=/path/to/downloads python3 scripts/build_data.py
+  hanzi-writer-data 2.0.1 from npm (Arphic)         -> strokes (left as they are without STROKES)
+In SRC: cedict.txt, hsk1.txt, hsk2.txt, mmah_dictionary.txt, cmn.tsv, eng.tsv, links.tsv
+Run: SRC=/path/to/downloads STROKES=/path/to/hanzi-writer-data python3 scripts/build_data.py
 """
 import json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__))

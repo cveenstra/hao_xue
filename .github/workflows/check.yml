@@ -15,6 +15,7 @@ jobs:
       - run: node kit/tools/manifest.mjs --check
       - run: npm test
       - run: node scripts/check-data.mjs
+      - run: python3 scripts/apply_corrections.py && git diff --exit-code data   # the data is what the corrections make of it
       - run: node scripts/check-questions.mjs
   browser:
     runs-on: ${{ matrix.machine }}
