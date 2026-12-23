@@ -7,7 +7,7 @@ import { marks } from './pinyin.js';
 import { packFor, unpack } from './saved.js';
 import { makeSheet, phraseOf, PHRASES } from './sheet.js';
 import { makeSheets } from './sheets.js';
-import { line, py, TONE_WORDS, zh } from './words.js';
+import { line, meaning, py, TONE_WORDS, zh } from './words.js';
 
 export const DATA = Object.freeze(['course', 'chars', 'pinyin', 'strokes-1', 'strokes-2']);
 
@@ -42,7 +42,7 @@ export const makeApp = (files) => {
     words: {
       list: db.words.map((w) => ({ id: w.id, key: `w:${w.id}`, script: [...new Set([w.zh, w.trad])], reading: [marks(w.py)], meaning: [w.en] })),
       fold: { script: (text) => text.normalize('NFC').replace(/\s/g, ''), reading: (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z]/g, '') },
-      row: (ctx, id) => { const w = db.word[id]; return { script: zh(w.zh), reading: py(w.py), meaning: prose(w.en) }; },
+      row: (ctx, id) => { const w = db.word[id]; return { script: zh(w.zh), reading: py(w.py), meaning: meaning(w.en) }; },
     },
     knows: (key) => knows(db, key),
     label: (_, key) => { const id = key.slice(2); return { w: () => zh(db.word[id].zh), c: () => zh(id), s: () => line(db, db.sentence[id].tokens), t: () => `${id.length > 1 ? 'tones' : 'tone'} ${id.split('-').map((t) => `<b class="t${t}">${TONE_WORDS[t]}</b>`).join(' + ')}` }[key[0]](); },

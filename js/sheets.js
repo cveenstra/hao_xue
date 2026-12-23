@@ -8,7 +8,7 @@ import { cardLine, cell, large, meter, row, sayButton } from '../kit/parts.js';
 import { brief, charsOf, metChars, PAIRS, toneScore, TONES } from './engine.js';
 import { factsOf } from './kinds.js';
 import { spoken, TONE_NAMES } from './pinyin.js';
-import { charSign, contour, contours, line, mixed, paper, py, reading, sign, textLine, TONE_WORDS, wordSign, zh } from './words.js';
+import { charSign, contour, contours, line, meaning, mixed, paper, py, reading, sign, textLine, TONE_WORDS, wordSign, zh } from './words.js';
 
 const REPO = 'https://github.com/cveenstra/hao_xue';
 const link = (url, name, what) => `<a class="row" href="${url}" target="_blank" rel="noopener"><span class="found"><span>${name}</span><small>${what}</small></span>${icon('out')}</a>`;
@@ -64,7 +64,7 @@ export const makeSheets = (db) => {
         parts: [
           large(charSign(c)),
           `<p>${c.comps.length ? `Built from ${listed(c.comps.map((x) => `${zh(x.c)} ${prose(x.en)}`))}. ` : ''}${c.radical === id ? 'It is a radical itself.' : `Its radical is ${zh(c.radical)}, ${prose(c.radical_en)}.`}</p>`, `<p class="note">In the dictionary: ${prose(c.def)}.</p>`,
-          ...c.words.filter((w) => db.word[w]).map((w) => row('go', `word/${w}`, `${zh(db.word[w].zh)}<span class="found"><span>${py(db.word[w].py)}</span><span>${prose(db.word[w].en)}</span></span>`, 'of-word')),
+          ...c.words.filter((w) => db.word[w]).map((w) => row('go', `word/${w}`, `${zh(db.word[w].zh)}<span class="found"><span>${py(db.word[w].py)}</span><span>${meaning(db.word[w].en)}</span></span>`, 'of-word')),
           sits(ctx, `c:${id}`, card ? ` Written ${count(card.seen, 'time')}, ${card.seen - card.miss} of them right.` : ''),
         ],
         main: { do: 'start', id: `draw/${id}`, name: 'Write it' },
@@ -120,7 +120,7 @@ export const makeSheets = (db) => {
         title: printed(w.en), up: { sheet: 'words' }, say: w.zh,
         parts: [
           large(wordSign(ctx, w)), ...factsOf(db, w).map((x) => `<p>${x}</p>`),
-          ...[...new Set(w.zh)].filter((c) => db.char[c]).map((c) => row('go', `char/${c}`, `${zh(c)}<span class="found"><span>${db.char[c].py.map(py).join(' / ')}</span><span>${prose(db.char[c].en)}</span></span>`, 'of-word')),
+          ...[...new Set(w.zh)].filter((c) => db.char[c]).map((c) => row('go', `char/${c}`, `${zh(c)}<span class="found"><span>${db.char[c].py.map(py).join(' / ')}</span><span>${meaning(db.char[c].en)}</span></span>`, 'of-word')),
           ...examples.slice(0, EXAMPLES).map((s) => `<div class="example">${line(db, s.tokens)}${sayButton(ctx, s.zh)}<p>${reading(db, s.tokens)}</p><p>${prose(s.en)}</p></div>`),
           ...(more > 0 ? [`<p class="note">${count(more, 'other sentence')} of the course ${more === 1 ? 'has' : 'have'} this word too.</p>`] : []),
           ...(lesson ? [sits(ctx, `w:${id}`), row('go', `unit/${db.units[lesson.unit].id}`, `<span>Taught in ${esc(db.units[lesson.unit].title)}</span>`)] : []),

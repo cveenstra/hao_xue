@@ -6,7 +6,7 @@ import { hear } from '../kit/parts.js';
 import { brief, isBuilt, patternOf, writable } from './engine.js';
 import { checkTyped, marks, TONE_NAMES } from './pinyin.js';
 import { linesOf, shapesOf } from './strokes.js';
-import { charSign, contour, contours, glossOf, mixed, paper, py, said, shows, sign, squares, textLine, TONE_WORDS, wordSign, zh } from './words.js';
+import { charSign, contour, contours, glossOf, meaning, mixed, paper, py, said, shows, sign, squares, textLine, TONE_WORDS, wordSign, zh } from './words.js';
 
 const small = (html) => `<small>${html}</small>`;
 const facts = (list) => (list.length ? `<div class="facts">${list.map((x) => `<p>${x}</p>`).join('')}</div>` : '');
@@ -19,7 +19,7 @@ export const factsOf = (db, w) => [
 
 export const makeKinds = (db) => {
   const word = (step) => db.word[step.id];
-  const inEnglish = (step) => step.options.map((id) => ({ id, html: prose(db.word[id].en) }));
+  const inEnglish = (step) => step.options.map((id) => ({ id, html: meaning(db.word[id].en) }));
   /** All answers show their pinyin, or none: else the new words among them would stand out. */
   const inChinese = (step, ctx, bare = false) => { const known = bare || !shows(ctx, word(step)); return step.options.map((id) => ({ id, html: `${zh(db.word[id].zh)}${known ? '' : ` ${small(py(db.word[id].py))}`}` })); };
   const inTones = (step) => step.options.map((p) => ({ id: p, html: contours(p) }));

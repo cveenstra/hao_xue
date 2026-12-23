@@ -16,6 +16,8 @@ const plain = (part) => sylls(part.replace(/[1-5]$/, '5'))[0].text;
 const SOUND = /[a-zü]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*/gi;
 /** Text of the course with characters or pinyin in it: those get the letters of the app. */
 export const mixed = (text) => prose(text.replace(/(^|[\s(])'([^']+)'(?=[\s.,;:?)]|$)/g, '$1“$2”')).replace(SOUND, (w) => `<span class="tr">${w}</span>`).replace(/\p{Script=Han}+(?:[，。？！]\p{Script=Han}*)*/gu, (w) => zh(w));
+/** What a word or a character means. A few meanings name another word: “husband (in 丈夫)”. */
+export const meaning = (en) => prose(en).replace(/\p{Script=Han}+/gu, (w) => zh(w));
 /** The words of a sentence, for a line of text: it may break between two of them. */
 export const line = (db, tokens) => zh(inRow(tokens.map((t) => db.word[t]?.zh ?? t)));
 
@@ -72,7 +74,7 @@ export const paper = (db, tokens, { asked = false, hides = () => false, taps = f
   return `<div class="paper${asked ? ' asked' : ''}" style="--row-of:${rowOf(widths)};--all:${asked ? 99 : widths.reduce((a, b) => a + b, 0)}" ${HERE}>${runs.map((run) => `<span class="run" style="--n:${wide(run)}">${run.map((i) => (db.word[tokens[i]] ? word(db.word[tokens[i]], i) : `<b class="mark${asked ? ' later' : ''}">${esc(tokens[i])}</b>`)).join('')}</span>`).join('')}</div>`;
 };
 /** What a tap on each word of a sentence says. */
-export const glossOf = (db, tokens) => Object.fromEntries(tokens.flatMap((t, i) => (db.word[t] ? [[i, `${zh(db.word[t].zh)} ${py(db.word[t].py)} = ${prose(db.word[t].en)}`]] : [])));
+export const glossOf = (db, tokens) => Object.fromEntries(tokens.flatMap((t, i) => (db.word[t] ? [[i, `${zh(db.word[t].zh)} ${py(db.word[t].py)} = ${meaning(db.word[t].en)}`]] : [])));
 
 // ---------- Signs: what stands large at the top of a question or a page ----------
 export const sign = (...lines) => `<div class="sign">${lines.filter(Boolean).join('')}</div>`;
@@ -83,12 +85,12 @@ const older = (ctx, w, asked) => (ctx.settings.trad && w.trad && w.trad !== w.zh
 /** A word as a sign. `asked`: 'zi' the characters, 'py' the pinyin, 'en' the meaning. When the writing is asked, the meaning stands above it. */
 export const wordSign = (ctx, w, { asked = [], tones = false, top = '' } = {}) => {
   const writing = asked.includes('zi'), en = asked.includes('en'), parts = [squares(w, { asked, tones }), older(ctx, w, writing)];
-  return writing && !en ? sign(top, textLine('meaning given', prose(w.en)), ...parts) : sign(top, ...parts, textLine('meaning', prose(w.en), en));
+  return writing && !en ? sign(top, textLine('meaning given', meaning(w.en)), ...parts) : sign(top, ...parts, textLine('meaning', meaning(w.en), en));
 };
 /** A single character as a sign. If it has a second reading, a line below says so. */
 export const charSign = (c) => sign(
   `<div class="squares" style="--n:1" ${HERE}><span class="box"><i class="sound"><span class="given">${toned(c.py[0])}</span></i><b class="zi">${esc(c.ch)}</b></span></div>`,
-  textLine('meaning', prose(c.en)), c.py[1] && textLine('older', `also ${c.py.slice(1).map(py).join(', ')}`),
+  textLine('meaning', meaning(c.en)), c.py[1] && textLine('older', `also ${c.py.slice(1).map(py).join(', ')}`),
 );
 
 // ---------- Tones ----------

@@ -21,7 +21,7 @@ const STEPS = [
   ...inTones(TONES).map(([p, w]) => Q.tone(db, p, 1, () => [w])), ...inTones(PAIRS).flatMap(([p, w]) => [false, true].map((heard) => Q.pair(db, p, 1, () => [w], heard))), ...TONES.flatMap((t) => [1, 2, 3, 4, 5, 6].map((seed) => Q.heard(db, t, seed))),
 ];
 const shown = (step, ctx = WAYS[0]) => APP.kinds[step.kind].show(step, ctx), of = (...kinds) => STEPS.filter((s) => kinds.includes(s.kind));
-const chinese = (text) => text.replace(/[^\p{Script=Han}]/gu, ''), latin = (text) => text.replace(/\p{Script=Han}/gu, ' ');
+const chinese = (text) => text.replace(/[^\p{Script=Han}]/gu, ''), latin = (text) => text.replace(/\p{Script=Han}/gu, ' '), means = (text, en) => text.replace(/\s/g, '').includes(printed(en).replace(/\s/g, ''));
 
 test('the kit accepts the app', () => { assert.deepEqual(checkApp(APP), []); });
 test('every word, sentence and character can be asked in every way, and nothing is missing', () => {
@@ -63,7 +63,7 @@ test('what is asked is not on the screen before the answer, and is there after i
   const exact = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), whole = (text, ...parts) => new RegExp(`(?<![\\p{L}\\p{M}])${parts.map(exact).join('[^\\p{L}]*')}(?![\\p{L}\\p{M}])`, 'u').test(text);
   for (const ctx of WAYS) for (const step of of(...Object.keys(hidden))) {
     const { hero } = shown(step, ctx), w = db.word[step.id], before = seen(hero), after = seen(hero, () => false);
-    const says = { zh: (text) => [w.zh, w.trad].some((x) => chinese(text).includes(x)), py: (text) => whole(latin(text), ...joints(w.py).map((s) => s.text)), en: (text) => text.includes(printed(w.en)) };
+    const says = { zh: (text) => [w.zh, w.trad].some((x) => chinese(text).includes(x)), py: (text) => whole(latin(text), ...joints(w.py).map((s) => s.text)), en: (text) => means(text, w.en) };
     for (const x of ['zh', 'py', 'en']) {
       if (hidden[step.kind].includes(x)) assert.ok(!says[x](before), `${step.kind} ${w.zh} shows its ${x}: ${before}`);
       else if (x !== 'py' || step.kind !== 'zh2en') assert.ok(says[x](before), `${step.kind} ${w.zh} does not show its ${x}: ${before}`);
@@ -105,7 +105,7 @@ test('a tap on a word in a sentence explains that word', () => {
     for (const [, i, html] of words) {
       const w = db.word[s.tokens[i]], text = wordsOf(gloss[i]);
       assert.equal(html.replace(/<i.*?<\/i>|<[^>]*>/g, ''), w.zh);
-      assert.ok(text.startsWith(w.zh) && text.includes(printed(w.en)), text);
+      assert.ok(text.startsWith(w.zh) && means(text, w.en), text);
     }
   }
   const japan = db.sentences.find((s) => s.zh.includes('日本')), at = japan.tokens.findIndex((t) => db.word[t]?.zh.startsWith('日本'));
