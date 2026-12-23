@@ -2,7 +2,7 @@
 
 The first version took all its English straight from the sources: a piece of a CC-CEDICT sense for a word, a linked
 Tatoeba sentence for a sentence, the first sense in Make Me a Hanzi for a character. That was easy to check and often
-wrong for a beginner: 他 "he" was labelled "other", 您 was cut off as "you (courteous", two different words were both
+wrong for a beginner: 他 "he" was labeled "other", 您 was cut off as "you (courteous", two different words were both
 "time", and tapping 日本 "Japan" explained it as "day of the month" and "classifier for books".
 
 `apply` is pure: it takes the three data documents and returns new ones. Applying it twice changes nothing, so
@@ -208,6 +208,9 @@ PARTS = {
     '亻': 'person', '寸': 'hand; inch', '王': 'jade; king', '殳': 'hand with a tool', '攵': 'to tap', '覀': 'cover', '廾': 'two hands',
 }
 
+# The dictionary writes these as in Britain; the course writes as in America (kit/test/spelling.test.mjs).
+AMERICAN = {'traveller': 'traveler'}
+
 # Tone drill: a plainer meaning than the first sense in CC-CEDICT
 MINIMAL = {'妈': 'mom', '麻': 'hemp', '是': 'to be', '秃': 'bald', '图': 'picture', '躺': 'to lie down', '姨': 'aunt (on the mother’s side)',
            '文': 'writing', '吻': 'to kiss', '拔': 'to pull out', '使': 'to make, to cause'}
@@ -297,9 +300,12 @@ def apply(course, chars, pinyin):
     def short(ch, senses, own):
         return own.get(ch) or re.split(r'[;,]', senses)[0].strip()
 
+    def american(text):
+        return re.sub('|'.join(AMERICAN), lambda m: AMERICAN[m[0]], text)
+
     def char(c):
         inside = {**CHARS, **PARTS}
-        return {**c, 'en': short(c['ch'], c['def'], CHARS), 'py': sorted({p.lower() for p in c['py']}),
+        return {**c, 'def': american(c['def']), 'en': short(c['ch'], c['def'], CHARS), 'py': sorted({p.lower() for p in c['py']}),
                 'comps': [{**p, 'en': short(p['c'], p['d'], inside)} for p in c['comps']],
                 'radical_en': short(c['radical'], c['radical_def'], inside)}
 
