@@ -3,8 +3,8 @@
 // numbers, one per character; HSK levels; no duplicate ids; lessons, units and sentences reference
 // things that exist; grammar examples and sentences rebuild exactly from their word tokens, and use only words taught by
 // then; no two words or sentences share their English (the learner could not tell which is asked); every
-// character used by a word has stroke data; traditional forms have the same length as simplified;
-// multiple-choice answer-length bias stays under the limit.
+// character used by a word has stroke data; traditional forms have the same length as simplified.
+// The questions that are made from the data have a check of their own, check-questions.mjs.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -108,20 +108,5 @@ for (const c of chars) {
 }
 for (const row of pinyin.minimal) for (const x of row.items) if (x && !HAN.test(x.zh)) err(`minimal pair bad ${x.zh}`);
 
-// multiple-choice length bias: run the app's own distractor picker (js/util.js) on English options
-const { options } = await import(new URL('../js/util.js', import.meta.url));
-let longest = 0, trials = 0;
-const lessonOf = {};
-course.lessons.forEach((l, i) => l.words.forEach((id) => { lessonOf[id] = i; }));
-for (let k = 0; k < 20; k++) for (const w of course.words) {
-  const pool = course.words.filter((x) => lessonOf[x.id] <= Math.max(lessonOf[w.id], 2) && x !== w);
-  const opts = options(w, pool, (x) => x.en);
-  const max = Math.max(...opts.map((o) => o.en.length));
-  if (w.en.length === max && opts.filter((o) => o.en.length === max).length === 1) longest++;
-  trials++;
-}
-const bias = longest / trials;
-if (bias > 0.4) err(`answer is the unique longest option in ${(bias * 100).toFixed(0)}% of simulated questions (limit 40%)`);
-
 if (errors.length) { console.error(errors.slice(0, 40).join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }
-console.log(`ok: ${course.units.length} units, ${course.lessons.length} lessons, ${course.words.length} words, ${course.sentences.length} sentences, ${chars.length} characters; answer is the unique longest option in ${(bias * 100).toFixed(0)}% of simulated questions`);
+console.log(`ok: ${course.units.length} units, ${course.lessons.length} lessons, ${course.words.length} words, ${course.sentences.length} sentences, ${chars.length} characters`);

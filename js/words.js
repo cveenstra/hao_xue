@@ -53,7 +53,7 @@ const runsOf = (db, tokens) => tokens.reduce((all, t, i) => (i && ((!db.word[t] 
 /** How many squares a row should have at least: the fewest, from four on, that leave no more than half a row blank. No word is torn. */
 export const rowOf = (widths) => {
   const rows = (k) => widths.reduce(({ n, at }, w) => (at + w > k ? { n: n + 1, at: w } : { n, at: at + w }), { n: 1, at: 0 }).n, blank = (k) => rows(k) * k - widths.reduce((a, b) => a + b, 0);
-  const choices = [4, 5, 6, 7, 8].filter((k) => k >= Math.max(...widths));
+  const longest = Math.max(...widths), choices = [4, 5, 6, 7, Math.max(8, longest)].filter((k) => k >= longest);
   return choices.find((k) => blank(k) <= k / 2) ?? choices.toSorted((a, b) => blank(a) - blank(b))[0];
 };
 /**

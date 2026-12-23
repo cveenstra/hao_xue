@@ -8,8 +8,11 @@
 // still read it. The kit counts its boxes from 1 and keeps all cards in one map; what the old
 // format has no place for goes into three new fields: `done`, `days` and `cards`. Nothing is
 // dropped on the way there or back, and a field that nobody knows stays. Pure.
-const mapOf = (x, f) => Object.fromEntries(Object.entries(x ?? {}).map(f));
-const only = (x, keep) => Object.fromEntries(Object.entries(x ?? {}).filter(keep));
+/** Only what is a map: a damaged save can have anything in any place. */
+const map = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const mapOf = (x, f) => Object.fromEntries(Object.entries(map(x)).map(f));
+const only = (x, keep) => Object.fromEntries(Object.entries(map(x)).filter(keep));
+const cardsIn = (x, home) => mapOf(only(x, ([, c]) => c === map(c)), ([id, c]) => [`${home}:${id}`, toCard(c)]);
 
 const toCard = ({ b = 0, r = 0, w = 0, ...rest }) => ({ ...rest, box: b + 1, miss: w, seen: r + w });
 const fromCard = ({ box, miss, seen, ...rest }) => ({ ...rest, b: box - 1, r: Math.max(0, seen - miss), w: miss });
@@ -21,10 +24,10 @@ const SPEEDS = Object.freeze([[0.6, 'slow'], [0.8, 'normal'], [1, 'quick']]);
 /** What is kept, as the kit wants it: { progress, settings }. */
 export const unpack = ({ items, chars, cards, lessons, daily, settings, done, ...rest }) => ({
   progress: {
-    ...rest, lessons: lessons ?? {}, today: daily, done: { ...mapOf(only(lessons, ([, l]) => l?.done), ([id]) => [id, 1]), ...done },
-    srs: { ...cards, ...mapOf(items, ([id, c]) => [`w:${id}`, toCard(c)]), ...mapOf(chars, ([ch, c]) => [`c:${ch}`, toCard(c)]) },
+    ...rest, lessons: map(lessons), today: daily, done: { ...mapOf(only(lessons, ([, l]) => l?.done), ([id]) => [id, 1]), ...map(done) },
+    srs: { ...map(cards), ...cardsIn(items, 'w'), ...cardsIn(chars, 'c') },
   },
-  settings: settings ? { ...settings, speed: SPEEDS.find(([n]) => n === settings.speed)?.[1] ?? settings.speed ?? 'normal', aloud: settings.audio ?? true } : {},
+  settings: settings === map(settings) ? { ...settings, speed: SPEEDS.find(([n]) => n === settings.speed)?.[1] ?? settings.speed ?? 'normal', aloud: settings.audio ?? true } : {},
 });
 
 /** The kit's progress and settings, as they are kept. `isLesson` tells the lessons from other things that can be done. */
