@@ -1,0 +1,40 @@
+# Everything that a machine can check, on every push. Nothing here changes the site.
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node kit/tools/manifest.mjs --check
+      - run: npm test
+      - run: node scripts/check-data.mjs
+      - run: node scripts/check-questions.mjs
+  browser:
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [walk, every, flows, guards]
+        browser: [chromium]
+        machine: [ubuntu-latest]
+        include:                      # and once more in the browser that iPhones have, and in Firefox
+          - { what: walk, browser: webkit, machine: macos-latest }
+          - { what: flows, browser: webkit, machine: macos-latest }
+          - { what: walk, browser: firefox, machine: ubuntu-latest }
+          - { what: flows, browser: firefox, machine: ubuntu-latest }
+    env: { BROWSER: "${{ matrix.browser }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: npm run ${{ matrix.what }}

@@ -1,0 +1,260 @@
+/* The face of the Mandarin app: the practice sheet. Red ruled squares on white paper, black
+   ink, a red seal for what is finished, and the four colors of the tones. By night it is a
+   rubbing: white characters on black stone. The bones are in kit/kit.css. */
+@import url('../fonts/fonts.css');
+
+:root {
+  --text: 'Besley', 'LXGW WenKai', Georgia, serif;
+  --script: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', KaiTi, serif;
+  --script-line: 1.45;
+  --paper: #ffffff; --surface: #ffffff; --ink: #141210; --soft: #5a524c; --line: #efc9c3; --edge: #d4604f;
+  --paint: #141210; --on-paint: #ffffff; --fill: #141210;
+  --good: #17703a; --good-ground: #e3f3e6; --bad: #b7281a; --bad-ground: #fde9e5;
+  --sign: var(--paper); --writing: var(--ink); --reading: var(--ink); --dots: var(--edge);
+  --rule: #d4604f; --thin: #f0bdb4; --trace: #f3a79b; --faint: #fadcd7; --seal: #c42e1e; --cut: #ffffff;
+  --t1: #c22a1b; --t2: #a65200; --t3: #17703a; --t4: #1e5bbf; --t5: #5a524c;
+  --mi: url('../art/mi-day.svg');
+  --round: 2px;
+}
+:root[data-look=dark] {
+  color-scheme: dark;
+  --paper: #12100f; --surface: #12100f; --ink: #f8f4ec; --soft: #c6bcb0; --line: #4c2c26; --edge: #b0584a;
+  --paint: #f8f4ec; --on-paint: #12100f; --fill: #f8f4ec;
+  --good: #7fd293; --good-ground: #15301d; --bad: #ff9a8a; --bad-ground: #40170f;
+  --rule: #a04a3d; --thin: #5a2e27; --trace: #7d5a53; --faint: #362622; --seal: #cf3826; --cut: #ffffff; --grain: #3b332d;
+  --t1: #ff8b7a; --t2: #f4b04c; --t3: #7fd293; --t4: #92bbff; --t5: #c6bcb0;
+  --mi: url('../art/mi-night.svg');
+}
+
+/* Lines with pinyin or characters among the English need a little more room */
+p { line-height: 1.4; }
+
+/* ---------- Pinyin: the hand of the characters, the colors of the tones ---------- */
+.tr, .sound { font-family: var(--script); font-style: normal; font-weight: 500; }
+.t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); } .t5 { color: var(--t5); }
+.contour { display: block; width: 2.6em; height: auto; margin-inline: auto; fill: none; }
+.contour .staff { stroke: var(--thin); stroke-width: 1; }
+.contour .voice { stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.contour.t5 .voice { stroke-width: 9; }
+.contours { display: flex; justify-content: center; }
+.contours .contour { margin: 0; }
+
+/* ---------- The sign: a sheet without a border ---------- */
+.sign { --room: 100cqw; padding: 1px 0 2px; border: 0; gap: clamp(3px, calc(9px * var(--f)), 18px); }
+.sign .meaning { font-weight: 600; font-size: clamp(1.125rem, calc(1.3rem * var(--f)), 2.125rem); line-height: 1.3; }
+.sign .meaning.given { font-size: clamp(1.25rem, calc(1.5rem * var(--f)), 2.5rem); }
+.sign .older { color: var(--soft); font-size: clamp(1.0625rem, calc(1.2rem * var(--f)), 1.75rem); line-height: 1.3; }
+.sign .older .writing { color: var(--ink); font-size: 1.3em; line-height: 1.1; }
+/* What is asked in words: a line to write on */
+.sign .asked { --high: 1.3; }
+.sign .asked::after { background: linear-gradient(transparent calc(var(--step) - 0.28em), var(--rule) 0 calc(var(--step) - 0.28em + 1.5px), transparent 0) 0 0 / 100% var(--step) repeat-y; }
+.sign :is(.squares, .paper).asked { min-width: 0; }
+.sign :is(.squares, .paper).asked::after { content: none; } /* their squares keep the place */
+.facts { justify-items: center; text-align: center; text-wrap: balance; }
+
+/* A word: every character in its square, the pinyin on the lines above it */
+.squares { --c: min(calc((var(--room) - 2px) / var(--n)), calc(5.4rem * var(--f))); --p: max(1.5rem, calc(var(--c) * 0.35)); flex: none; display: flex; border: solid var(--rule); border-width: 1.5px 0 1.5px 1.5px; font-family: var(--script); }
+.box { display: grid; grid-template-rows: var(--p) var(--c); width: var(--c); border-right: 1.5px solid var(--rule); background: var(--mi) bottom / 100% var(--c) no-repeat; }
+.sound { display: grid; place-items: center; min-width: 0; white-space: nowrap; font-size: max(0.875rem, calc(var(--c) * 0.225)); line-height: var(--p); }
+.squares .sound { border-bottom: 1.5px solid var(--rule); background: linear-gradient(var(--thin) 1px, transparent 1px) 0 calc(var(--p) / 3) / 100% calc(var(--p) / 3) no-repeat, linear-gradient(var(--thin) 1px, transparent 1px) 0 calc(var(--p) * 2 / 3) / 100% calc(var(--p) / 3) no-repeat; }
+.sound > * { grid-area: 1 / 1; }
+.settled .toneless { visibility: hidden; }
+.zi { font-weight: 500; font-size: calc(var(--c) * 0.82); line-height: var(--c); text-align: center; color: var(--writing); }
+
+/* A sentence: one square for each character and each mark, blank ones to the end of the row */
+.paper { --c: clamp(44px, calc(2.9rem * var(--f)), min(6.5rem, calc((var(--room) - 2px) / (var(--row-of) + 0.01)))); --p: calc(max(0.875rem, var(--c) * 0.3) * 1.5); --row: calc(var(--p) + var(--c)); flex: none; display: grid; grid-template-columns: repeat(auto-fill, var(--c)); grid-auto-rows: var(--row); width: 100%; width: calc(min(round(down, var(--room) - 2px, var(--c)), var(--all) * var(--c)) + 1px); text-align: center; font-family: var(--script);
+  background:
+    linear-gradient(var(--sign) var(--p), transparent var(--p)) 0 0 / 100% var(--row),
+    linear-gradient(transparent var(--p), var(--rule) var(--p), var(--rule) calc(var(--p) + 1px), transparent calc(var(--p) + 1px)) 0 0 / 100% var(--row),
+    linear-gradient(to top, var(--rule) 1px, transparent 1px) 0 0 / 100% var(--row),
+    linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / var(--c) 100%; }
+.run { grid-column: span var(--n); display: flex; }
+.paper .word { display: grid; grid-template: var(--p) var(--c) / repeat(var(--m), var(--c)); }
+.paper .sound { grid-column: 1 / -1; font-size: max(0.875rem, calc(var(--c) * 0.3)); }
+.paper b { height: var(--c); font-weight: 500; font-size: calc(var(--c) * 0.78); line-height: var(--c); text-align: center; color: var(--writing); }
+.paper .mark { width: var(--c); align-self: end; }
+.tip { border: 0; border-top: 1.5px solid var(--rule); padding: 12px 0 0; font-size: clamp(1.0625rem, calc(1.125rem * var(--fit, 1)), 1.75rem); }
+
+/* Where a sign is low, the squares stand on the left and the text on the right. The text is
+   as high as the squares, so that the fitting of the kit, which looks at the last line, sees
+   where both end. */
+@container wall (min-aspect-ratio: 3 / 1) {
+  .sign { --room: 58cqw; grid-template: auto auto / auto minmax(0, max-content); place-content: stretch safe center; }
+  .sign > :first-child { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .sign > p:nth-child(n) { align-self: stretch; margin: 0; }
+  .sign > p:nth-child(2) { grid-area: 1 / 2; align-content: end; }
+  .sign > p:nth-child(3) { grid-area: 2 / 2; align-content: start; }
+  .sign > p:last-child:nth-child(2) { grid-row: 1 / 3; align-content: center; }
+}
+:is(.tall.does-draw, .keys.does-type) .sign { display: grid; grid-template: auto auto / auto minmax(0, max-content); place-content: stretch safe center; column-gap: 20px; row-gap: 0; text-align: start; }
+:is(.tall.does-draw, .keys.does-type) .sign > :first-child { grid-area: 1 / 1 / 3 / 2; align-self: center; margin: 0; }
+:is(.tall.does-draw, .keys.does-type) .sign > p:nth-child(n + 2) { align-self: stretch; margin: 0; }
+:is(.tall.does-draw, .keys.does-type) .sign > p:nth-child(2) { grid-area: 1 / 2; align-content: end; }
+:is(.tall.does-draw, .keys.does-type) .sign > p:nth-child(3) { grid-area: 2 / 2; align-content: start; }
+:is(.tall.does-draw, .keys.does-type) .sign > p:last-child:nth-child(2) { grid-row: 1 / 3; align-content: center; }
+.keys.does-type .squares { --c: min(calc(60cqw / var(--n)), calc(4.4rem * var(--f))); --p: max(1.25rem, calc(var(--c) * 0.35)); }
+.tight .keys .sign { padding: 0 0 2px; border: 0; }
+.tight .keys .sign .meaning { font-size: 1rem; line-height: 1.2; }
+.tight .keys .older { display: none; }
+.tight .keys .sign > p:last-child { grid-row: 1 / 3; align-content: center; }
+
+.pad svg { background: var(--mi) center / 100% 100% no-repeat var(--surface); box-shadow: inset 0 0 0 2px var(--rule); border-radius: 0; }
+
+/* ---------- Answers: a ruled table, without gaps ---------- */
+.options { gap: 1.5px; padding: 1.5px; background: var(--edge); }
+.option, .option.rest { border-radius: 0; box-shadow: none; }
+.option:not([aria-disabled]):hover { box-shadow: inset 0 0 0 2.5px var(--paint); }
+.option .tr { font-size: 1.25em; }
+.option small .tr { font-size: 1.0625rem; }
+.option .contours { gap: 3px; margin-bottom: 3px; }
+.option .which { display: block; font-size: 1rem; }
+.write input { font-family: var(--script); font-weight: 500; }
+.half { border-radius: 0; }
+.half.left-side .what { font-size: calc(clamp(1.5rem, min(46cqh, 42cqw), 5.5rem) * var(--hold, 1)); }
+.pairs, .pairs .column { gap: 0; }
+.pairs { column-gap: 14px; }
+.half + .half { margin-top: -1.5px; }
+.side .pairs { row-gap: 10px; }
+.side .half + .half { margin: 0 0 0 -1.5px; }
+
+/* How far a sitting is: small squares, written in one by one */
+.done-so-far i { max-width: 16px; border-radius: 0; }
+.done-so-far .right { background: var(--ink); border-color: var(--ink); }
+.done-so-far .missed { background: none; border-color: var(--bad); border-width: 2px; }
+.done-so-far .read { background: var(--soft); border-color: var(--soft); }
+.done-so-far .shown { background: linear-gradient(to top, var(--ink) 45%, transparent 45%); border-color: var(--ink); }
+.meter i, .dots i { border-radius: 0; }
+.meter i.on, .dots i.on { border-color: var(--fill); }
+.fill, .goal i { border-radius: 0; }
+
+/* ---------- The picture: a sheet with four squares for every unit ----------
+   --s is the side of a square: as large as the width and the height of the place allow. */
+.practice { --cols: 2; --rows: 9; --across: 4; --down: 1; --label: 0px; --between: 0px; --s: min(calc((100cqw - 2px - (var(--cols) - 1) * var(--between)) / var(--cols) / var(--across)), calc((100cqh / var(--rows) - var(--label) - 2px) / var(--down)));
+  display: grid; grid-template: repeat(var(--rows), minmax(44px, 1fr)) / repeat(var(--cols), auto); place-content: center; column-gap: var(--between); width: 100%; height: 100%; }
+.strip { display: grid; align-content: center; min-width: 44px; min-height: 44px; border-radius: 0; color: var(--ink); }
+.four { position: relative; display: grid; grid-template-columns: repeat(var(--across), var(--s)); width: max-content; border: solid var(--rule); border-width: 1px 0 0 1px; }
+.square { display: block; width: 100%; height: auto; border: solid var(--rule); border-width: 0 1px 1px 0; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--thin) 0 calc(50% + 0.5px), transparent 0), linear-gradient(transparent calc(50% - 0.5px), var(--thin) 0 calc(50% + 0.5px), transparent 0); }
+.trace { fill: var(--trace); }
+.closed .trace { fill: var(--faint); }
+.ink { fill: var(--ink); }
+.practice .name { display: none; padding-left: 1px; font-size: 0.8125rem; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.strip.closed .name { color: var(--soft); }
+.strip.next .four { outline: 2.5px solid var(--ink); outline-offset: -1px; z-index: 1; }
+.seal { overflow: visible; }
+.four .seal { position: absolute; right: 2px; bottom: calc(var(--s) * -0.3); width: calc(var(--s) * 0.6); transform: rotate(-5deg); z-index: 1; }
+.seal.alone { width: 74%; height: 74%; place-self: center; transform: rotate(-5deg); }
+.stamp { fill: var(--seal); }
+.cut { fill: var(--cut); }
+@container (max-aspect-ratio: 64 / 100) { .practice { --label: 1rem; } .practice .name { display: block; } }
+@container (min-width: 600px) and (min-height: 700px) { .practice { --label: 1.625rem; --between: 32px; } .practice .name { display: block; font-size: 1rem; line-height: 1.4; } }
+@container (min-aspect-ratio: 1 / 1) { .practice { --cols: 3; --rows: 6; --between: 12px; } }
+@container (min-aspect-ratio: 1 / 1) and (min-width: 700px) and (min-height: 480px) { .practice { --label: 1.5rem; --between: 20px; } .practice .name { display: block; font-size: 1rem; line-height: 1.4; } }
+/* The smallest phones: the four characters of a unit in two rows */
+@container (max-width: 310px) and (max-height: 400px) { .practice { --cols: 3; --rows: 6; --across: 2; --down: 2; --between: 10px; } }
+.kept .practice { grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); } /* there it is only a picture */
+.tall .up-next { display: none; } /* the ring in the sheet says it already */
+
+/* One unit, large: at the top of its page, and at the end of a sitting */
+.four-large { overflow: visible; }
+.four-large .cross { fill: none; stroke: var(--thin); stroke-width: 0.8; stroke-dasharray: 3 2.4; }
+.four-large .frame { fill: none; stroke: var(--rule); stroke-width: 1.4; }
+.fresh { animation: write 0.36s ease-out calc(0.35s + 0.07s * var(--i)) backwards; }
+@keyframes write { from { fill: var(--seal); opacity: 0; } 60% { fill: var(--seal); opacity: 1; } }
+
+/* ---------- The course ---------- */
+.spelled { display: none; }
+.of-units .name { flex: 1 0 100%; font-size: 1rem; }
+.of-units .script, .of-units .writing { font-size: 1.375rem; line-height: 1.25; }
+.head .phrase { display: none; }
+.head .spelled { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.head .script { font-size: 1.375rem; line-height: 1.3; }
+.heard { display: grid; justify-items: center; }
+.heard small { font: 500 1rem/1.3 var(--text); }
+.head .unit-line, .head .count { color: var(--soft); }
+@container (min-aspect-ratio: 7 / 5) { .head .spelled { justify-content: start; gap: 2px 24px; margin-bottom: 6px; } .heard { justify-items: start; } }
+@container (min-height: 190px) and (min-aspect-ratio: 7 / 5) { .head .script { font-size: clamp(1.375rem, 5.2cqw, 2.125rem); } .heard small { font-size: clamp(1rem, 2.4cqw, 1.25rem); } }
+@container (max-height: 160px) { .head .unit-line { display: none; } }
+.lesson { padding-block: 6px 9px; }
+.lesson .name, .main .under { white-space: pre-line; }
+.lesson .name::first-line { font: 500 clamp(1rem, calc(5.1 * var(--w)), 1.5rem)/1.4 var(--script); }
+.side .lesson .name::first-line { font-size: clamp(1rem, calc(2.1 * var(--w)), 1.5rem); }
+.side .of-units { padding-inline: 8px; }
+
+/* ---------- Ruled tables of cells: the characters, the tones ---------- */
+:is(.chars, .set, .in-a-row, .minimal, .syllables, .initial) .cell { border-radius: 0; box-shadow: 0 0 0 1px var(--rule); }
+:is(.chars, .set, .in-a-row, .minimal, .syllables, .initial) .parts { gap: 0; padding: 1px; }
+:is(.chars, .syllables) .lead { padding-bottom: var(--gap); }
+.page.chars { --cols: 3; --row-most: 98px; }
+.cell.set { gap: 2px; padding: 5px 4px 9px; font-size: 0.9375rem; line-height: 1.15; }
+.cell.set .writing { font-size: clamp(1.125rem, calc(6 * var(--w)), 1.5rem); line-height: 1.25; font-weight: 500; }
+.cell.set .fill { position: absolute; inset: auto 0 0; width: auto; height: 5px; }
+.page.set { --cols: 4; --row-most: 136px; }
+.page.set .symbol { min-height: 112px; grid-template-rows: 1.75rem minmax(0, 1fr) 14px; gap: 0; padding: 0; }
+.symbol > span:not(.glyph, .meter) { order: -1; width: 100%; font-size: 1.0625rem; line-height: 1.75rem; border-bottom: 1px solid var(--thin); }
+.symbol .glyph { font-size: min(74cqw, calc((100cqh - 1.75rem - 14px) * 0.82)); line-height: 1.2; font-weight: 500; }
+.symbol .meter { align-self: start; }
+.symbol .meter i, .pair .meter i { width: 8px; height: 8px; border-radius: 0; }
+.cell.set.here .fill { inset: auto 3px 3px; }
+.row .writing { font-size: 1.625rem; font-weight: 500; }
+.of-word > .writing { flex: none; min-width: 2.2em; font-size: 1.75rem; line-height: 1.2; }
+.of-word .found { line-height: 1.25; }
+
+.page.tones { --cols: 5; }
+.tone-card { padding: 8px 2px 6px; gap: 0; }
+.tone-card .contour { width: 48px; }
+.tone-card .name { font-size: 0.9375rem; color: var(--soft); }
+.tone-card .glyph { font-size: 2.25rem; line-height: 1.25; font-weight: 500; }
+.page.in-a-row, .page.minimal { --cols: 4; --row-most: 128px; }
+:is(.in-a-row, .minimal) .cell { padding-inline: 2px; }
+.pair .contour { width: 30px; }
+.pair .which { display: none; }
+@media (max-width: 379px) { .pair small { font-size: 0.8125rem; } }
+.tall .bar.build .main { min-width: 116px; }
+@media (max-width: 339px) { .tall .bar.build .quiet { font-size: 0.875rem; } .tall .bar.build .main { min-width: 72px; padding-inline: 8px; } }
+.pair .writing { font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
+.apart .glyph { font-size: 2rem; line-height: 1.2; font-weight: 500; }
+.apart small { font-weight: 500; font-size: 0.875rem; line-height: 1.15; }
+.none small { max-width: 4.5rem; color: var(--soft); }
+.page.syllables { --cols: 4; --row-most: 88px; }
+.page.initial { --cols: 1; --row-most: 34px; }
+.start { font-size: 1.625rem; font-weight: 500; }
+.cell.four-tones { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 30px; padding: 0; font-size: clamp(1rem, calc(4.9 * var(--w)), 1.1875rem); }
+.change { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; }
+.change .writing { font-size: 1.75rem; line-height: 1.3; min-width: 3em; font-weight: 500; }
+.change .icon { width: 20px; height: 20px; color: var(--soft); }
+.rule { padding-bottom: 10px; border-bottom: 1.5px solid var(--line); }
+
+/* ---------- A computer: two columns for what is a list on a phone ---------- */
+.wide :is(.char, .word, .grammar) { --cols: 2; }
+.wide .page.tones { --cols: 10; }
+.wide .page.tones :is(.tone-card, .row) { grid-column: span 2; }
+.wide .page.tones .row { grid-column: span 5; max-height: 72px; }
+.wide :is(.char, .word, .grammar) :is(.row, .example) { grid-column: auto; }
+.wide .page.tones { --row-most: 210px; }
+.wide .tone-card .contour { width: 84px; }
+.wide .tone-card .name { font-size: 1.125rem; }
+.wide .tone-card .glyph { font-size: 3.5rem; }
+.wide .tone-card .tr { font-size: 1.375rem; }
+.wide .option { padding: 20px 14px 10px; } /* its number stands above the text */
+.wide .in-a-row { --row-most: 96px; }
+.wide .pair { grid-template-columns: auto auto; justify-content: center; column-gap: 18px; padding-block: 4px; }
+.wide .pair .contours { grid-row: 1 / 3; }
+.wide .pair .contour { width: 44px; }
+.wide .pair .meter { grid-row: 3; grid-column: 1 / 3; }
+
+/* ---------- A tablet: more of a set at once, and larger ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .tall.sheet-frame .page.set { --cols: 5; --row-most: 176px; }
+  .tall .page.tones { --row-most: 190px; }
+  .tall .tone-card .contour { width: 84px; }
+  .tall .tone-card .glyph { font-size: 3rem; }
+  .tall .tone-card .tr { font-size: 1.375rem; }
+  .tall .page.tones .row { max-height: 76px; }
+  .tall :is(.in-a-row, .minimal) { --row-most: 158px; }
+  .tall .pair .writing, .tall .apart .glyph { font-size: 2.25rem; }
+  .tall .pair .contour { width: 42px; }
+  .tall .page.chars { --row-most: 120px; }
+  .tall .cell.set .writing { font-size: 2rem; }
+  .tall .page.initial { --row-most: 40px; }
+  .cell.four-tones { min-height: 34px; font-size: 1.375rem; }
+}
