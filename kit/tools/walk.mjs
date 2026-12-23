@@ -70,6 +70,13 @@ export const inspect = () => {
   }
   const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   words.forEach(([a, p], i) => words.slice(i + 1).forEach(([b, q]) => { if (over(p, q)) out.push(`${name(a)} and ${name(b)} lie on each other`); }));
+  // ---------- The round mark on an answer is whole, and leaves the words free ----------
+  for (const mark of seen.filter((e) => e.matches('.option > .icon'))) {
+    const r = rect(mark), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, far = r.width / 2 - 1.5;
+    const cover = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => document.elementFromPoint(x + a * (far + 0.5), y + b * (far + 0.5))).find((hit) => hit && !mark.contains(hit));
+    if (cover) out.push(`the mark on ${name(mark.parentElement)} lies under ${name(cover)}`);
+    for (const [e, q] of words) if (Math.hypot(Math.max(q.left - x, x - q.right, 0), Math.max(q.top - y, y - q.bottom, 0)) < far) out.push(`a mark lies on the words of ${name(e)}: ${at(q)} under ${at(r)}`);
+  }
   // ---------- A tap in the middle of a button lands on that button ----------
   for (const b of seen.filter((e) => e.matches('button, a, input'))) { const r = rect(b), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && !b.contains(hit) && !hit.contains(b)) out.push(`${name(b)} is under ${name(hit)}`); }
   // ---------- Each script runs its own way ----------

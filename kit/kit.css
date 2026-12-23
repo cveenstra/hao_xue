@@ -220,7 +220,8 @@ button.word { min-width: 44px; min-height: 44px; line-height: inherit; white-spa
 .option.right, .half.right { background: var(--good-ground); box-shadow: inset 0 0 0 2.5px var(--good); }
 .option.wrong, .half.wrong { background: var(--bad-ground); box-shadow: inset 0 0 0 2.5px var(--bad); }
 .option.rest { color: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line); }
-.option > .icon { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: var(--good); color: var(--paper); stroke-width: 3; }
+/* The mark sits on the corner itself, so that it leaves the words free, and above the answers beside it */
+.option > .icon { --mark: 26px; position: absolute; z-index: 1; top: calc(var(--mark) / -2); right: calc(var(--mark) / -2); width: var(--mark); height: var(--mark); padding: 4px; border-radius: 50%; background: var(--good); color: var(--paper); stroke-width: 3; }
 .option.wrong > .icon { background: var(--bad); }
 kbd { position: absolute; top: 4px; left: 9px; font: 500 0.875rem/1.3 var(--text); color: var(--soft); }
 
@@ -251,7 +252,7 @@ kbd { position: absolute; top: 4px; left: 9px; font: 500 0.875rem/1.3 var(--text
 .half { display: grid; align-items: center; container-type: size; min-height: 48px; padding: 4px 10px; text-align: center; line-height: 1.2; font-weight: 600; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--edge); }
 .half .what { min-width: 0; font-size: calc(clamp(1rem, 11cqh, 1.5rem) * var(--hold, 1)); }
 .half.left-side .what { font-size: calc(clamp(1.25rem, 30cqh, 4rem) * var(--hold, 1)); line-height: var(--script-line); }
-@media (max-width: 379px) { .half, .option { padding: 3px 6px; font-size: 1rem; } }
+@media (max-width: 379px) { .half, .option { padding: 3px 6px; font-size: 1rem; } .option { padding-top: 5px; } .option > .icon { --mark: 22px; padding: 3px; } }
 .side .half { padding: 2px 4px; }
 .side .right-side .what { font-size: calc(0.9375rem * var(--hold, 1)); }
 .half[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--paint); }

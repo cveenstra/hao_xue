@@ -105,6 +105,8 @@ const GUARDS = [
   ['the cross in the look-up does nothing', 'flow', 'one tap empties the field', 'kit/start.js', ' clear: emptied,', ''],
   ['the writing keeps its size when the tray under it grows', 'walk 320x568', 'runs out of', 'kit/start.js', 'if (id === fitted && boxes.every(holds)) return;', 'if (id === fitted) return;'],
   ['the last line of a sign lies on its border', 'walk 1280x720', 'too near the border', 'kit/start.js', " && (!e.matches('.sign, .tip') || clear(e))", ''],
+  ['the mark lies on the words of its answer', 'walk 320x568', 'a mark lies on the words', 'kit/kit.css', 'top: calc(var(--mark) / -2); right: calc(var(--mark) / -2);', 'top: -4px; right: -4px;'],
+  ['half of the mark is under the next answer', 'walk 390x844', 'the mark on', 'kit/kit.css', 'position: absolute; z-index: 1; top: calc(var(--mark) / -2)', 'position: absolute; top: calc(var(--mark) / -2)'],
   ['a long word is not held in its button', 'walk 320x568', 'touches the edge', 'kit/start.js', "'.top h1, .what, ", "'.top h1, "],
   ['the tabs stay while you type', 'walk 320x568', 'typing', 'kit/kit.css', '.keys :is(.top, .tabs, .hint)', '.keys .hint'],
   ['the app lies under the notch', 'walk 393x852', 'under the edge', 'kit/kit.css', 'padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);', ''],
