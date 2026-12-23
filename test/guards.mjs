@@ -45,7 +45,7 @@ export default [
   ['a character that the fonts do not have', 'kit/test/fonts', 'every character that the app can show', 'js/hao-xue.js', "purpose: '", "purpose: '\u9f98 "],
   ['a line cuts the characters', 'kit/test/fonts', 'nothing is cut off', 'css/hao-xue.css', '--script-line:', '--script-line: 1; --script-line-:'],
   ['a word is torn at the end of a line', 'walk 320x568', 'is broken', 'js/words.js', "writingIn({ lang: 'zh-Hans', dir: 'ltr' }, { apart: true })", "writingIn({ lang: 'zh-Hans', dir: 'ltr' })"],
-  ['the squares run out of their sign', 'walk 390x844', 'runs out of', 'css/hao-xue.css', '.sign > p:nth-child(n + 2) { align-self: stretch;', '.sign > p { align-self: stretch;'],
+  ['the squares keep their size where there is no room', 'walk 320x568', 'runs out of', 'css/hao-xue.css', '--c: min(calc((var(--room) - 2px) / var(--n)), calc(5.4rem * var(--f)));', '--c: calc(5.4rem * max(1, var(--f)));'],
   // The site and the papers
   ['a style that is not there', 'kit/test/site', 'every file that a file asks for', 'index.html', 'css/hao-xue.css', 'css/hao-xu.css'],
   ['the letters come from another site', 'kit/test/site', 'nothing is loaded from another site', 'css/hao-xue.css', "url('../fonts/fonts.css')", "url('https://fonts.example/css')"],
