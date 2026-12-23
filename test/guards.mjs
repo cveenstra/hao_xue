@@ -28,7 +28,7 @@ export default [
   ['a damaged card stops the app', 'test/saved', 'a damaged save', 'js/saved.js', 'mapOf(only(x, ([, c]) => c === map(c)),', 'mapOf(only(x, () => true),'],
   ['progress with sentences and tones is lost', 'test/saved', 'the old app can still read it', 'js/saved.js', 'cards: only(srs, ([key]) => !isOld(key)),', ''],
   // Pinyin and the order of words
-  ['the mark stands on the wrong vowel', 'test/pinyin', 'the mark stands on the right vowel', 'js/pinyin.js', "[low.indexOf('a'), low.indexOf('e')", "[low.indexOf('e')"],
+  ['the mark stands on the wrong vowel', 'test/pinyin', 'the mark stands on the right vowel', 'js/pinyin.js', "low.indexOf('e'), low.indexOf('ou')]", "low.indexOf('e')]"],
   ['the 一 of 第一 is said in another tone', 'test/pinyin', 'how a word is said', 'js/pinyin.js', "tone === 1 && next && next < 4) return 'yi4';", "tone === 1 && next !== 4) return 'yi4';"],
   ['a wrong tone counts as right', 'test/pinyin', 'what may be typed', 'js/pinyin.js', "? 'ok' : 'tones';", "? 'ok' : 'ok';"],
   ['“today” before the subject counts as wrong', 'test/orders', 'time after the subject', 'js/orders.js', "if (at === 1) return [said, [...time, only[0], ...after].join('')];", ''],
@@ -44,7 +44,7 @@ export default [
   ['a character that the fonts do not have', 'kit/test/fonts', 'every character that the app can show', 'js/hao-xue.js', "purpose: '", "purpose: '\u9f98 "],
   ['a line cuts the characters', 'kit/test/fonts', 'nothing is cut off', 'css/hao-xue.css', '--script-line:', '--script-line: 1; --script-line-:'],
   ['a word is torn at the end of a line', 'walk 320x568', 'is broken', 'js/words.js', "writingIn({ lang: 'zh-Hans', dir: 'ltr' }, { apart: true })", "writingIn({ lang: 'zh-Hans', dir: 'ltr' })"],
-  ['the squares run out of their sign', 'walk 390x844', 'runs out of', 'css/hao-xue.css', '.squares {', '.squares { margin-inline: -30px;'],
+  ['the squares run out of their sign', 'walk 390x844', 'runs out of', 'css/hao-xue.css', '.sign > p:nth-child(n + 2) { align-self: stretch;', '.sign > p { align-self: stretch;'],
   // The site and the papers
   ['a style that is not there', 'kit/test/site', 'every file that a file asks for', 'index.html', 'css/hao-xue.css', 'css/hao-xu.css'],
   ['the letters come from another site', 'kit/test/site', 'nothing is loaded from another site', 'css/hao-xue.css', "url('../fonts/fonts.css')", "url('https://fonts.example/css')"],

@@ -1,7 +1,7 @@
 // The Mandarin questions: fair, answerable, and made only of what has been taught.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alike, brief, buildCards, buildLesson, buildReview, buildTones, buildUnitPractice, buildUnitTest, buildWriting, charsOf, isBuilt, knows, metChars, PAIRS, patternOf, TEST, toneScore, TONES, weakest } from '../js/engine.js';
+import { alike, brief, buildCards, buildLesson, buildReview, buildTones, buildUnitPractice, buildUnitTest, buildWriting, charsOf, isBuilt, knows, metChars, PAIRS, patternOf, Q, TEST, toneScore, TONES, weakest } from '../js/engine.js';
 import { spoken } from '../js/pinyin.js';
 import { ctxWith, db } from './app.mjs';
 
@@ -124,7 +124,9 @@ test('ten questions about tones: half of them two in a row, by ear only with a v
   }
 });
 test('a word that is said in other tones than it is written is never asked by ear', () => {
-  for (const s of of('pairHeard')) assert.equal(spoken(db.word[s.id].py, db.word[s.id].zh), null, db.word[s.id].zh);
+  const heard = PAIRS.flatMap((p) => Array.from({ length: 12 }, (_, seed) => Q.pair(db, p, seed, (words) => words, true)));
+  assert.ok(heard.filter((s) => s.kind === 'pairHeard').length > 100 && heard.some((s) => s.kind === 'pair'), 'by eye when there is no other word');
+  for (const s of [...heard, ...of('pairHeard')].filter((x) => x.kind === 'pairHeard')) assert.equal(spoken(db.word[s.id].py, db.word[s.id].zh), null, db.word[s.id].zh);
   for (const s of of('pair', 'pairHeard')) { const w = db.word[s.id], other = spoken(w.py, w.zh); assert.ok(s.options.includes(patternOf(w.py)) && new Set(s.options).size === 4); if (other) assert.ok(!s.options.includes(patternOf(other)), `${w.zh}: ${patternOf(other)} is right too`); }
 });
 test('names and the r of 哪儿 stay out of the tone questions', () => { for (const w of Object.values(db.withTones).flat()) assert.ok(w.py === w.py.toLowerCase() && !/r5/.test(w.py), w.zh); });
