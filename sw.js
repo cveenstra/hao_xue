@@ -6,11 +6,11 @@
 // its mark says: right after publishing, a server can still give an old file here and
 // there, and a mix of old and new is never kept. The browser tries again later.
 const PREFIX = "hao_xue-";
-const VERSION = "75e0a34056bb";
+const VERSION = "cb918f9daebd";
 const FILES = {
  "art/mi-day.svg": "13cca7c58e759898",
  "art/mi-night.svg": "2efd77b38c6e5473",
- "css/hao-xue.css": "91297ab3f5b6b19c",
+ "css/hao-xue.css": "b57213250bc5e0ff",
  "data/chars.json": "0fd1eb0a6bdd46c0",
  "data/course.json": "b2cd1d42cc970e2f",
  "data/pinyin.json": "94ebb6ec6397dfdb",
@@ -33,7 +33,7 @@ const FILES = {
  "js/pinyin.js": "595e5a388b0ec7e2",
  "js/saved.js": "16bc81c7adf0be9b",
  "js/sheet.js": "f2320653783efdc9",
- "js/sheets.js": "d0308185192df04a",
+ "js/sheets.js": "7395c41c734715fe",
  "js/strokes.js": "14f41fcc69516541",
  "js/words.js": "1af2a6c3a26ad5dc",
  "kit/backup.js": "597c8bd94956d2b6",
@@ -42,12 +42,12 @@ const FILES = {
  "kit/dice.js": "1132574f105f0955",
  "kit/frame.js": "f196243478492183",
  "kit/html.js": "f723fb8150a54d07",
- "kit/icons.js": "60fe6b06995259c0",
- "kit/kit.css": "e9d64f71129e1937",
+ "kit/icons.js": "74858aa71a689013",
+ "kit/kit.css": "7432d648a7ba7f4c",
  "kit/names.js": "1e7712923548cd47",
  "kit/own.js": "8b741ef823bae1b7",
- "kit/pages.js": "3628632ac0c085d7",
- "kit/parts.js": "d9cb01eac24e2d33",
+ "kit/pages.js": "d2e44cc7dc69c059",
+ "kit/parts.js": "f4bb6eb76a3cfd81",
  "kit/patch.js": "b4e5b28dbce52fe8",
  "kit/pen.js": "7447a6553450bbde",
  "kit/progress.js": "e0dfc04f4537332d",
@@ -56,7 +56,7 @@ const FILES = {
  "kit/sitting.js": "1867ec1ff5148651",
  "kit/spacing.js": "87dcef7411d79030",
  "kit/speech.js": "07461b008e0ca9e2",
- "kit/start.js": "e8e751398637cc0f",
+ "kit/start.js": "8ccc0cd7c6dd10ae",
  "kit/state.js": "40c968ea2cdb7908",
  "kit/store.js": "ebc6f8f400e79980",
  "kit/updates.js": "39c17dd10fd146c2",

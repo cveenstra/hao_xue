@@ -29,8 +29,8 @@ const HIDDEN = '\u200b'; // a space that nobody sees: a line may break there
  * The writing of one language. Gives { whole, inline, sign }.
  *   apart  true for a language that sets no space between its words. A line then only breaks
  *          at a space or a hidden space (see `inRow`), so no word is torn
- *   low    finds what reaches far under its line: under a single sign without that, the next
- *          line comes closer
+ *   low    finds what reaches far under its line. Writing without that has the class "high":
+ *          the next line can come closer
  */
 export const writingIn = ({ lang, dir }, { apart = false, low = /^/ } = {}) => {
   const here = `lang="${lang}" dir="${dir}"`;
@@ -47,7 +47,7 @@ export const writingIn = ({ lang, dir }, { apart = false, low = /^/ } = {}) => {
   const sign = (lines, later = '') => {
     const asked = later.split(' '), all = Object.entries(lines).filter(([, html]) => html), isAsked = ([name]) => asked.includes(name), isWriting = ([name]) => name === 'script' || name === 'glyph';
     const backwards = all.some((l) => !isAsked(l)) && all.some((l) => isAsked(l) && isWriting(l)), order = backwards ? [...all.filter((l) => !isAsked(l)), ...all.filter(isAsked)] : all;
-    const line = ([name, html]) => `<p class="${name}${isAsked([name]) ? ' asked' : ''}${name === 'glyph' && !low.test(html) ? ' high' : ''}"${isWriting([name]) ? ` ${here}` : ''}>${isAsked([name]) ? `<span class="later">${html}</span>` : html}</p>`;
+    const line = ([name, html]) => `<p class="${name}${isAsked([name]) ? ' asked' : ''}${isWriting([name]) && !low.test(html) ? ' high' : ''}"${isWriting([name]) ? ` ${here}` : ''}>${isAsked([name]) ? `<span class="later">${html}</span>` : html}</p>`;
     return `<div class="sign${backwards ? ' backwards' : ''}">${order.map(line).join('')}</div>`;
   };
   return Object.freeze({ whole, inline, sign });

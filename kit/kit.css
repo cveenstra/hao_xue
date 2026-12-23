@@ -54,6 +54,7 @@ main:focus { outline: none; }
 .top { grid-area: top; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 6px 4px var(--pad); min-width: 0; }
 .top:has(> .round:first-child) { padding-left: 6px; }
 .top h1 { flex: 1; min-width: 0; font-size: calc(1.3125rem * var(--hold, 1)); }
+.frame:has(> .today) > .top h1 { white-space: nowrap; } /* the name of the app stays in one line */
 .page { grid-area: page; position: relative; min-width: 0; min-height: 0; padding: 4px var(--pad) 0; display: flex; flex-direction: column; }
 .frame:not(:has(> .foot, > .bar)) > .page { padding-bottom: var(--gap); }
 .answers { grid-area: answers; padding: var(--gap) var(--pad) 0; min-width: 0; }
@@ -96,18 +97,21 @@ main:focus { outline: none; }
 
 /* ---------- Pages: parts in rows ---------- */
 /* Rows of cells grow up to --row-most when a page has room left. A part with the class "grow"
-   takes all of that room instead. In the probe, where parts are measured, nothing grows. */
+   takes all of that room instead, and never less than a third of the window. In the probe,
+   where parts are measured, nothing grows. */
 .parts { flex: 1; min-height: 0; display: grid; align-content: start; gap: var(--gap); grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); grid-auto-rows: minmax(min-content, var(--row-most, min-content)); }
 .parts > * { grid-column: 1 / -1; min-width: 0; }
 .parts > .cell { grid-column: auto; }
-.parts:has(> .lead:first-child) { grid-template-rows: min-content; }
+.parts:has(> :is(.lead, .heading):first-child) { grid-template-rows: min-content; }
+.parts:has(> :is(.lead, .heading):first-child + :is(.lead, .heading)) { grid-template-rows: min-content min-content; }
 .parts:has(> .grow) { grid-template-rows: minmax(0, 1fr); grid-auto-rows: min-content; }
 .grow { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none; height: auto; --fit: 0.7; }
 .probe .parts, .probe .parts:has(> .grow) { flex: none; grid-template-rows: none; grid-auto-rows: min-content; }
-.probe .grow { grid-template-rows: auto; }
+.probe .grow { grid-template-rows: auto; min-height: calc(36 * var(--h)); }
 .probe .unit-head { container-type: inline-size; min-height: 0; }
 .lead { font-size: 1.125rem; }
+.heading { align-self: end; padding-top: 2px; font-size: 1.125rem; }
 .cell, .row, .result { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); border-radius: var(--round); }
 button.cell, .row { box-shadow: inset 0 0 0 1.5px var(--edge); }
 .cell { position: relative; display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 58px; padding: 8px 8px; text-align: center; line-height: 1.2; font-weight: 600; }
@@ -478,7 +482,7 @@ kbd { position: absolute; top: 4px; left: 9px; font: 500 0.875rem/1.3 var(--text
 .tall.does-draw .sign .reading { align-self: end; margin: 0; }
 .tall.does-draw .sign .meaning { align-self: start; margin: 0; }
 /* What to know before a lesson */
-.tip { display: grid; place-items: center; align-content: center; padding: 6px clamp(10px, 5%, 56px); font-size: clamp(1.0625rem, calc(1.125rem * var(--fit, 1)), 2.375rem); line-height: 1.4; text-wrap: pretty; }
+.tip { display: grid; place-items: center; align-content: safe center; padding: 6px clamp(10px, 5%, 56px); font-size: clamp(1.0625rem, calc(1.125rem * var(--fit, 1)), 2.375rem); line-height: 1.4; text-wrap: pretty; }
 .tip .writing { color: var(--writing); }
 
 /* Writing in the answers */
@@ -494,9 +498,11 @@ kbd { position: absolute; top: 4px; left: 9px; font: 500 0.875rem/1.3 var(--text
 .symbol > span:not(.glyph, .meter) { font-size: clamp(0.9375rem, 9cqh, 1.25rem); line-height: 1.1; }
 .symbol .meter i { width: 8px; height: 8px; border-radius: 2px; }
 .example { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 6px 4px 10px; border-bottom: 1.5px solid var(--line); }
-.example .writing { font-size: 1.625rem; line-height: var(--script-line); text-align: start; direction: ltr; }
+.example .writing { justify-self: start; font-size: 1.625rem; line-height: var(--script-line); }
 .example p { grid-column: 1 / -1; line-height: 1.3; }
 .example .say { grid-column: 2; grid-row: 1; }
+.wide .page:has(> .parts > .example) { --cols: 2; }
+.wide .parts > .example:not(:nth-child(odd of .example):not(:has(+ .example))) { grid-column: auto; }
 .sits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--soft); }
 .rule { display: grid; gap: 6px; }
 .rule.line { grid-template-columns: 5.2em minmax(0, 1fr); align-items: baseline; }

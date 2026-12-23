@@ -66,6 +66,7 @@
 //   Sheet       { title, say?, parts: [HTML], main?, also?, prev?, next?, up? }
 //                 parts: the kit puts as many on a page as fit. class="cell" on a part lets several share a row.
 //                 class="grow" on the first part gives it the room that is left, and --fit, the size of its writing.
+//                 class="heading" (an h2) or class="lead" on a part keeps it on the page of the part after it.
 //                 say: text for the device's voice, behind a button in the top line
 //                 main, also: buttons { do, id, name, icon? }. prev, next, up: Places
 //   Standing    { id, name, open, done, learned, total, share }     share: 0 to 1. open: false while the units before it are not done

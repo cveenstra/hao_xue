@@ -54,7 +54,7 @@ export const start = (app, root = document.getElementById('app')) => {
     probe.className = `${page.className} probe`;
     probe.innerHTML = `<div class="parts">${sheet.parts.join('')}</div>`;
     page.append(probe);
-    const grid = probe.firstElementChild, boxes = [...grid.children].map((e) => { const { top, height } = e.getBoundingClientRect(); return { top, height }; }), gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+    const grid = probe.firstElementChild, boxes = [...grid.children].map((e) => { const { top, height } = e.getBoundingClientRect(); return { top, height, leads: e.matches('.heading, .lead') }; }), gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
     probe.remove();
     return pagesOf(boxes, gap, room);
   };
@@ -71,13 +71,16 @@ export const start = (app, root = document.getElementById('app')) => {
     if (id !== measured) { pages = null; show(); pages = roomFor(sheet); if (pages.length > 1) { show(); pages = roomFor(sheet); } measured = id; }
     show();
     const parts = root.querySelector('.parts');
-    if (parts.querySelector('.grow')) fitIn(parts, '.grow, .grow *', JSON.stringify([id, state.place])); else plainSize();
+    if (parts.querySelector('.grow .sign')) fitIn(parts, '.grow, .grow *', JSON.stringify([id, state.place])); else plainSize();
   };
   /** The letters of a line may reach a little over it: a font is often higher than the line. */
   const over = (e) => (e.matches('p') ? Math.max(1, 0.12 * parseFloat(getComputedStyle(e).fontSize)) : 1);
-  /** The last line of a sign keeps off its border: what stands in the padding does not count as fitting. */
-  const clear = (e) => { const s = getComputedStyle(e), last = e.lastElementChild; return !last || last.getBoundingClientRect().bottom <= e.getBoundingClientRect().bottom - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom) + 1; };
-  const holds = (e) => e.scrollHeight <= e.clientHeight + over(e) && e.scrollWidth <= e.clientWidth && (!e.matches('.sign') || clear(e));
+  /** The lines of a sign keep off its border: what stands in the padding does not count as fitting. */
+  const clear = (e) => {
+    const s = getComputedStyle(e), box = e.getBoundingClientRect(), edge = (side) => parseFloat(s[`border${side}Width`]) + parseFloat(s[`padding${side}`]) - 1;
+    return [...e.children].map((line) => line.getBoundingClientRect()).every((line) => !line.height || (line.top >= box.top + edge('Top') && line.bottom <= box.bottom - edge('Bottom')));
+  };
+  const holds = (e) => e.scrollHeight <= e.clientHeight + over(e) && e.scrollWidth <= e.clientWidth && (!e.matches('.sign, .tip') || clear(e));
   /**
    * The writing in `box` gets as large as its place allows. The size stays until `id` changes,
    * or until its place gets too small for it. If even the smallest does not fit, the page is

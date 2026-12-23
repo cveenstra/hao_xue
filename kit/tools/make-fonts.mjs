@@ -1,7 +1,9 @@
 // Cuts the fonts down to the characters that the app can show, and writes fonts/*.woff2 and
-// fonts/fonts.css. Run it after adding words (npm run fonts). A test fails while a character
-// is missing. The sources are the @fontsource packages named in app.config.mjs: `files` are
-// names, or { file, only } to take no more than those characters from a file.
+// fonts/fonts.css. Run it after a change to the text (npm run fonts). A test fails while a
+// character is missing, and while one is there that is never shown. The sources are the font
+// packages named in app.config.mjs: `files` are names, or { file, only } to take no more than
+// those characters from a file. `license` is the name of the file with the font's license,
+// where that is not LICENSE.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -36,6 +38,6 @@ const main = async () => {
     });
   });
   writeFileSync(join(out, 'fonts.css'), `/* Written by kit/tools/make-fonts.mjs. The license is in LICENSE.txt. */\n${faces.flat().join('')}`);
-  writeFileSync(join(out, 'LICENSE.txt'), config.fonts.map((f) => readFileSync(join(config.root, 'node_modules', f.from, 'LICENSE'), 'utf8')).filter((x, i, all) => all.indexOf(x) === i).join('\n\n'));
+  writeFileSync(join(out, 'LICENSE.txt'), config.fonts.map((f) => readFileSync(join(config.root, 'node_modules', f.from, f.license ?? 'LICENSE'), 'utf8')).filter((x, i, all) => all.indexOf(x) === i).join('\n\n'));
 };
 if (import.meta.main) await main();

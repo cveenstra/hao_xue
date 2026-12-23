@@ -25,3 +25,5 @@ const RULES = [ // [the British word, the American one, but not these]
 export const american = (word) => RULES.reduce((found, [rule, to, but]) => (rule.test(found ?? word) && !but?.test(found ?? word) ? (found ?? word).replace(rule, to) : found), null);
 /** The British words of a text, each once, and how they are written in America. */
 export const british = (text) => [...new Set(text.toLowerCase().match(/[a-z]+/g) ?? [])].map((w) => [w, american(w)]).filter(([, to]) => to);
+/** A text without the ids that people's saves hold, such as 'item:theatre': those are never renamed. An id stands alone in quotes, or right after its kind; anywhere else it is a word. */
+export const withoutIds = (text, keys = []) => keys.reduce((left, key) => { const [kind, id] = key.split(':'); return left.replace(new RegExp(`(["'\u0060])(?:${kind}:)?${id}\\1`, 'g'), '$1$1'); }, text);

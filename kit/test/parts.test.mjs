@@ -47,6 +47,12 @@ test('parts side by side are one row, and a row stays whole', () => {
   assert.deepEqual(rowsOf(boxes).map((r) => r.parts), [[0], [1, 2, 3], [4, 5, 6]]);
   assert.deepEqual(pagesOf(boxes, 10, 100), [[0, 1, 2, 3], [4, 5, 6]]);
 });
+test('a heading stays with what comes after it, as long as a page can hold both', () => {
+  const boxes = [50, 20, 50, 20, 20, 50].map((height, i) => ({ top: 100 * i, height, leads: height === 20 }));
+  assert.deepEqual(pagesOf(boxes, 0, 100), [[0], [1, 2], [3, 4, 5]], 'one heading, and then two together');
+  assert.deepEqual(pagesOf(boxes.slice(0, 3), 0, 60), [[0], [1], [2]], 'no page can hold both');
+  assert.deepEqual(pagesOf(boxes.slice(0, 2), 0, 60), [[0], [1]], 'nothing comes after it');
+});
 test('a place is kept when the pages change', () => {
   assert.equal(pageOf([[0, 1, 2], [3, 4]], 4), 1);
   assert.equal(pageOf([[0], [1], [2], [3], [4]], 4), 4);
@@ -57,6 +63,9 @@ test('the largest size that fits', () => {
   assert.ok(Math.abs(largest((x) => x <= 3.3, 1, 5) - 3.3) < 0.05);
   assert.ok(largest((x) => x <= 3.3, 1, 5) <= 3.3);
   assert.equal(largest(() => false, 1, 5), 1);
+  assert.equal(largest((x) => x <= 1.001, 0.45, 4), 1);
+  assert.ok(Math.abs(largest((x) => x <= 0.8, 0.45, 4) - 0.8) < 0.01);
+  assert.equal(largest(() => false, 0.45, 4), 0.45);
 });
 
 // ---------- The look-up ----------
@@ -75,7 +84,7 @@ test('the look-up puts whole words first, then beginnings, then the rest', () =>
 test('the look-up gives nothing for nothing', () => { assert.deepEqual([found(''), found('   '), found('?!'), found('zzz')], [[], [], [], []]); });
 
 // ---------- Writing ----------
-const { inline, sign } = writingIn({ lang: 'he', dir: 'rtl' }, { low: /j/ }), order = (html) => [...html.matchAll(/<p class="(\w+)([^"]*)"/g)].map(([, name, more]) => name + more);
+const { inline, sign } = writingIn({ lang: 'he', dir: 'rtl' }, { low: /[jS]/ }), order = (html) => [...html.matchAll(/<p class="(\w+)([^"]*)"/g)].map(([, name, more]) => name + more);
 test('a sign has the writing, how it is read and what it means, and says which language it is in', () => {
   assert.deepEqual(order(sign({ script: 'S', reading: 'R', meaning: 'M' })), ['script', 'reading', 'meaning']);
   assert.match(sign({ script: 'S', reading: 'R' }), /<p class="script" lang="he" dir="rtl">S<\/p><p class="reading">R<\/p>/);
@@ -91,8 +100,8 @@ test('when the writing is asked for, what is given stands above it', () => {
   assert.deepEqual([order(html), /class="sign backwards"/.test(html)], [['meaning', 'script asked', 'reading asked'], true]);
   assert.deepEqual(order(sign({ script: 'S', reading: 'R' }, 'script reading')), ['script asked', 'reading asked'], 'with nothing given nothing moves');
 });
-test('a single letter that stays above its line lets the next line come closer', () => {
-  assert.deepEqual([order(sign({ glyph: 'a', reading: 'R' }))[0], order(sign({ glyph: 'j', reading: 'R' }))[0]], ['glyph high', 'glyph']);
+test('writing that stays above its line lets the next line come closer', () => {
+  assert.deepEqual([{ glyph: 'a' }, { glyph: 'j' }, { script: 'a' }, { script: 'aj' }].map((lines) => order(sign({ ...lines, reading: 'a' }))), [['glyph high', 'reading'], ['glyph', 'reading'], ['script high', 'reading'], ['script', 'reading']]);
   assert.equal(order(writingIn({ lang: 'km', dir: 'ltr' }).sign({ glyph: 'a' }))[0], 'glyph', 'without a rule it keeps its room');
 });
 test('writing inside a line says its language', () => {

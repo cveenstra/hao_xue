@@ -22,6 +22,7 @@ const DRAWN = {
   over: '<path d="M4.600 12a7.400 7.400 0 1 0 2.300-5.400M4.400 3.700v4.300h4.300"/>',
   out: '<path d="M10.500 5H5v14h14v-5.500M14 4.500h5.500V10M19 5l-8 8"/>',
   watch: '<path d="M8 5.500l10.500 6.500L8 18.500z"/>',
+  people: '<circle cx="8.500" cy="8" r="3"/><circle cx="16.700" cy="9.200" r="2.300"/><path d="M3 19c0-3.500 2.400-5.300 5.500-5.300S14 15.500 14 19M16.700 14.200c2.600 0 4.300 1.600 4.300 4.800"/>',
   tone: '<path d="M4 7h5M4 17l5-4M13 6l2.700 5L18.500 6M14 14l5 5"/>',
 };
 export const ICONS = Object.freeze(Object.fromEntries(Object.entries(DRAWN).map(([name, lines]) => [name, `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${lines}</svg>`])));

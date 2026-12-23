@@ -16,20 +16,27 @@ export const pack = (heights, gap, room) => {
   return few.length < 2 ? few : even(0, room);
 };
 
-/** Parts that stand side by side make one row. `boxes` are { top, height }, in reading order. */
-export const rowsOf = (boxes) => boxes.reduce((rows, { top, height }, i) => {
+/** Parts that stand side by side make one row. `boxes` are { top, height, leads? }, in reading order. */
+export const rowsOf = (boxes) => boxes.reduce((rows, { top, height, leads = false }, i) => {
   const last = rows.at(-1);
-  return last && Math.abs(last.top - top) < 1 ? [...rows.slice(0, -1), { ...last, parts: [...last.parts, i], height: Math.max(last.height, height) }] : [...rows, { top, height, parts: [i] }];
+  return last && Math.abs(last.top - top) < 1 ? [...rows.slice(0, -1), { ...last, parts: [...last.parts, i], height: Math.max(last.height, height) }] : [...rows, { top, height, leads, parts: [i] }];
 }, []);
+/** What leads, such as a heading, is never the last thing on a page: its row goes with the one after it, if a page can hold both. */
+const withNext = (rows, gap, room) => rows.reduceRight((all, r) => (r.leads && all.length && r.height + gap + all[0].height <= room ? [{ ...r, parts: [...r.parts, ...all[0].parts], height: r.height + gap + all[0].height }, ...all.slice(1)] : [r, ...all]), []);
 
 /** Pages as lists of part numbers. A row is never cut in two. */
-export const pagesOf = (boxes, gap, room) => { const rows = rowsOf(boxes); return pack(rows.map((r) => r.height), gap, room).map((page) => page.flatMap((r) => rows[r].parts)); };
+export const pagesOf = (boxes, gap, room) => { const rows = withNext(rowsOf(boxes), gap, room); return pack(rows.map((r) => r.height), gap, room).map((page) => page.flatMap((r) => rows[r].parts)); };
 
 /** The page that holds a part. A place is named by its part, so turning the phone keeps it in view. */
 export const pageOf = (pages, part) => Math.max(0, pages.findLastIndex((page) => page[0] <= part));
 
-/** The largest size from `least` to `most` that fits, found by halving. `fits(size)` says whether one does. */
+/**
+ * The largest size from `least` to `most` that fits, found by halving. `fits(size)` says whether one does.
+ * The normal size, 1, is tried by itself: writing that has room for it is never a hair smaller.
+ */
 export const largest = (fits, least, most, tries = 7) => {
   const halve = (lo, hi, left) => { const mid = (lo + hi) / 2; return left === 0 ? lo : fits(mid) ? halve(mid, hi, left - 1) : halve(lo, mid, left - 1); };
-  return fits(most) ? most : halve(least, most, tries);
+  if (fits(most)) return most;
+  if (least >= 1 || most <= 1) return halve(least, most, tries);
+  return fits(1) ? halve(1, most, tries) : halve(least, 1, tries);
 };

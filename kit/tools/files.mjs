@@ -12,7 +12,7 @@ export const siteFiles = ({ root, site, leave = [] }) => site.filter((x) => exis
 const TEXT = /\.(html|js|mjs|json|css|webmanifest)$/, REMARKS = /^\s*(?:\/\/|\/\*|\*).*$/gm;
 /** Everything that is text in the site and can come on the screen: what the fonts have to be able to show. */
 export const siteText = (config) => siteFiles(config).filter(([path]) => TEXT.test(path) && path !== 'sw.js').map(([, content]) => (config.unseen ?? []).reduce((text, part) => text.replace(part, ''), content.toString('utf8').replace(REMARKS, ''))).join('\n');
-const WRITTEN = /\.(html|js|mjs|json|css|webmanifest|md|py|yml)$/, THEIRS = /^(node_modules|package-lock\.json|scripts\/source)(\/|$)/;
+const WRITTEN = /\.(html|js|mjs|json|css|webmanifest|md|py|yml)$|^LICENSE$/, THEIRS = /^(node_modules|package-lock\.json|scripts\/source)(\/|$)/;
 /** What people wrote in this repository, remarks too, as [path, text]: the site, its tools and its papers, but not what others wrote. */
 export const writtenText = (root) => siteFiles({ root, site: readdirSync(root).filter((x) => !HIDDEN.test(x) && !THEIRS.test(x)), leave: ['scripts/source'] }).filter(([path]) => WRITTEN.test(path)).map(([path, content]) => [path, content.toString('utf8')]);
 /** One after the other. The font tools share memory between calls, so two at once spoil each other. */

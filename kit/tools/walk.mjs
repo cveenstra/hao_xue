@@ -72,10 +72,18 @@ export const inspect = () => {
   words.forEach(([a, p], i) => words.slice(i + 1).forEach(([b, q]) => { if (over(p, q)) out.push(`${name(a)} and ${name(b)} lie on each other`); }));
   // ---------- A tap in the middle of a button lands on that button ----------
   for (const b of seen.filter((e) => e.matches('button, a, input'))) { const r = rect(b), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && !b.contains(hit) && !hit.contains(b)) out.push(`${name(b)} is under ${name(hit)}`); }
-  // ---------- The last line of a sign keeps off its border ----------
-  for (const e of seen.filter((x) => x.matches('.sign'))) { const last = seen.filter((x) => x.parentElement === e).at(-1), s = styles.get(e); if (last && rect(last).bottom > rect(e).bottom - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom) + 2.5) out.push(`${name(last)} stands too near the border of its sign`); }
+  // ---------- Each script runs its own way ----------
+  for (const e of seen.filter((x) => x.matches('[dir]'))) if (styles.get(e).direction !== e.dir) out.push(`${name(e)} runs the wrong way`);
+  // ---------- The lines of a sign keep off its border ----------
+  for (const e of seen.filter((x) => x.matches('.sign, .tip'))) {
+    const s = styles.get(e), box = rect(e), edge = (side) => parseFloat(s[`border${side}Width`]) + parseFloat(s[`padding${side}`]) - 2.5;
+    for (const line of seen.filter((x) => x.parentElement === e)) { const r = rect(line); if (r.top < box.top + edge('Top') || r.bottom > box.bottom - edge('Bottom')) out.push(`${name(line)} stands too near the border of its sign`); }
+  }
+  // ---------- A heading is not left alone at the end of a page ----------
+  const end = app.querySelector('.page:not(.probe) > .parts > :last-child');
+  if (end?.matches('.heading') && seen.includes(end)) out.push(`${name(end)} stands at the end of a page, without what it is the heading of`);
   // ---------- The writing is the hero: from a common phone up it has at least its normal size ----------
-  const hero = app.querySelector('.hero'), size = hero && Number(getComputedStyle(hero).getPropertyValue('--fit'));
+  const hero = app.querySelector('.hero, .page:not(.probe) > .parts:has(> .grow .sign)'), size = hero && Number(getComputedStyle(hero).getPropertyValue('--fit'));
   if (hero && W >= 390 && low - top >= 800 && size < 1) out.push(`the writing is small, ${size} of its normal size, though there is room`);
   // ---------- Slips ----------
   const said = [app.innerText, ...seen.flatMap((e) => ['aria-label', 'placeholder', 'title'].map((k) => e.getAttribute(k) ?? ''))].join(' \n '), slip = said.match(/.{0,20}(\b(null|undefined|NaN)\b|\[object).{0,20}/);

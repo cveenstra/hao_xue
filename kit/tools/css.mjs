@@ -21,9 +21,16 @@ export const contrastFaults = (css, look, more = []) => {
   return [...[...TEXT_ON, ...more].flatMap(fault(4.5)), ...LINES_ON.flatMap(fault(3))];
 };
 const px = (n, unit) => Number(n) * (unit === 'px' ? 1 : 16);
+const rulesOf = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(([, who, body]) => [who.trim(), body]);
+/** The page of a sheet has the sheet's name as a class. `names` are sheets: which of them are also the name of a piece, such as "sign", and so would get its looks. What stands inside another piece, as in ".sign .reading", never is a page. */
+export const nameFaults = (css, names) => {
+  const isFrame = (x) => /^(?::root|\.(?:tall|side|wide|keys|tight|probe)\b)/.test(x);
+  const outer = new Set(rulesOf(css).flatMap(([who]) => who.replace(/\([^()]*\)/g, '').split(',')).map((x) => (x.trim().split(/[\s>+~]+/).find((y) => !isFrame(y)) ?? '').replace(/:.*$/, '')));
+  return names.filter((name) => outer.has(`.${name}`)).map((name) => `the page of the sheet "${name}" looks like the piece .${name}: give the sheet another name`);
+};
 /** Text that is too small, set in capitals, or with spaced letters. */
 export const textFaults = (css) => {
-  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(([, who, body]) => [who.trim(), body]);
+  const rules = rulesOf(css);
   return rules.flatMap(([who, body]) => [
     ...[...body.matchAll(/(?:^|;)\s*font(?:-size)?:\s*([^;]+)/g)].flatMap(([, value]) => { const sizes = [...value.matchAll(/(?<![\w.])([\d.]+)(px|rem)/g)].map(([, n, unit]) => px(n, unit)), least = /^(?:min|calc)\(/.test(value) ? Infinity : sizes[0] ?? Infinity; return least < 13 ? [`${who}: text of ${least} px`] : []; }),
     ...(/text-transform:(?!\s*none)/.test(body) ? [`${who}: letters are changed to capitals`] : []),

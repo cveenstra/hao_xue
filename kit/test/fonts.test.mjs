@@ -21,11 +21,12 @@ test('characters are shared out: the first file that has one shows it', () => {
   assert.deepEqual(share([1, 2, 3, 4], [new Set([1, 2]), new Set([2, 3])]), { left: [4], parts: [[1, 2], [3]] });
   assert.deepEqual(wantedIn('ab\n\u200fa'), [97, 98]);
 });
-test('the fonts have every character that the app can show', async () => {
+test('the fonts have every character that the app can show, and no other', async () => {
   const { faces, shape } = await openFonts(config), text = siteText(config) + shownText(config.load());
   for (const { family, also = '', only } of config.fonts) {
-    const mine = faces.filter((f) => f.family === family), missing = wantedIn((only ? only(text) : text) + also).filter((c) => !mine.some((f) => f.codes.has(c)));
-    assert.deepEqual(missing.map((c) => `${String.fromCodePoint(c)} U+${c.toString(16)}`), [], `${family}: run npm run fonts`);
+    const mine = faces.filter((f) => f.family === family), wanted = wantedIn((only ? only(text) : text) + also), named = (codes) => codes.map((c) => `${String.fromCodePoint(c)} U+${c.toString(16)}`);
+    assert.deepEqual(named(wanted.filter((c) => !mine.some((f) => f.codes.has(c)))), [], `${family}: run npm run fonts`);
+    assert.deepEqual(named(mine.flatMap((f) => [...f.codes]).filter((c) => !wanted.includes(c))), [], `${family} has what is never shown: run npm run fonts`);
     for (const f of mine) {
       assert.deepEqual([...f.codes].filter((c) => !f.has.has(c)), [], `${f.file} does not have what fonts.css says`);
       assert.ok([...f.codes].some((c) => shape(f, String.fromCodePoint(c), { lang: 'en', script: 'Latn', direction: 'ltr' }).some((g) => g.ink)), `${f.file} has only spaces, and a browser takes no font without ink: let it have one more sign`);
@@ -40,6 +41,10 @@ test('the font does not pull two words together: the space between them is as wi
     assert.deepEqual(tight.slice(0, 5), [], `${family}: give the space a file of its own in app.config.mjs, { file, only: ' \\u00a0\\u00b7' }, before the others`);
     assert.ok(faces.length);
   }
+});
+test('every font has the space: browsers take the height of a line from the first font that has one', async () => {
+  const { faces } = await openFonts(config);
+  for (const { family } of config.fonts) assert.ok(faces.some((f) => f.family === family && f.codes.has(32)), `${family}: without a space of its own its lines are as high as those of another font, a different one on each device`);
 });
 test('every word is written with real signs, and each point stands over or under its letter', async () => {
   const how = config.shaped(), { faceFor, shape } = await openFonts(config, 600), family = config.fonts[0].family;

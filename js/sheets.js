@@ -60,7 +60,7 @@ export const makeSheets = (db) => {
     char: { ids: all, show: (ctx, id) => {
       const c = db.char[id], card = ctx.progress.srs[`c:${id}`];
       return {
-        title: `Character ${all.indexOf(id) + 1} of ${all.length}`, say: id, up: { sheet: 'set', id: unitOf(c.first).id }, ...beside(all, all.indexOf(id), 'char'),
+        title: `Character ${all.indexOf(id) + 1}`, say: id, up: { sheet: 'set', id: unitOf(c.first).id }, ...beside(all, all.indexOf(id), 'char'),
         parts: [
           large(charSign(c)),
           `<p>${c.comps.length ? `Built from ${listed(c.comps.map((x) => `${zh(x.c)} ${prose(x.en)}`))}. ` : ''}${c.radical === id ? 'It is a radical itself.' : `Its radical is ${zh(c.radical)}, ${prose(c.radical_en)}.`}</p>`, `<p class="note">In the dictionary: ${meaning(c.def)}.</p>`,
