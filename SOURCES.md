@@ -8,7 +8,7 @@ and runs in CI on every push.
 
 - **CC-CEDICT** (MDBG export, downloaded 10 Oct 2026), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   Pinyin, traditional forms and English come from it.
-  - **English:** the English shown for every word must be a substring of one of that word's CC-CEDICT senses for the chosen reading. The build fails otherwise.
+  - **English:** the build takes a piece of one of the word's CC-CEDICT senses for the chosen reading, and fails when it is not one. For 100 words that piece was then reworded by hand; see [Corrected by hand](#corrected-by-hand).
   - **Pinyin:** the dictionary (citation) form.
 - **HSK 2.0 (2012)** official word lists, levels 1 and 2, as published by [hskhsk.com](https://www.hskhsk.com/word-lists.html).
   - All 150 HSK 1 words and 152 HSK 2 word entries are included, with 长 split into its two readings.
@@ -36,7 +36,7 @@ Where the HSK list writes a spoken form, CC-CEDICT's citation reading is used. T
 
 ## Example sentences: Tatoeba
 
-- **Source:** 348 sentences from [Tatoeba](https://tatoeba.org), licensed CC BY 2.0 FR, with their linked English translations. Each sentence's Tatoeba ID is in `data/course.json` (`source: "tatoeba:<id>"`).
+- **Source:** 329 sentences from [Tatoeba](https://tatoeba.org), licensed CC BY 2.0 FR, with their linked English translations. Each sentence's Tatoeba ID is in `data/course.json` (`source: "tatoeba:<id>"`). 13 more are marked `composed`: they were written for this course, for lessons that had too few.
 - **What qualifies:** a sentence is used only if it splits completely into course words.
 - **Pinyin:** built from those words' CC-CEDICT readings.
 - **Excluded:** sentences where a character could take another reading in context. These are 得 right after a pronoun (děi, "must"), any 长, 还 + 书/钱/给 (huán), 睡着/着急, a number + 号, and 了解.
@@ -64,11 +64,20 @@ The explanations and the 16 example sentences are original. Every example is bui
 | 正在 | 正在 for actions in progress | 我正在看书呢。 | I'm reading right now. |
 | 因为 | 因为…所以… | 因为下雨，所以我不去。 | Because it's raining, I'm not going. |
 
+## Corrected by hand
+
+Every word, sentence and character was read again in December 2026. What was changed is in `scripts/corrections.py`; sentences that were left out have their reason there.
+
+- **Words:** English that was cut off or unclear (您 was "you (courteous"), or the same for two words (时候, 时间 and 次 were all "time").
+- **Sentences:** 19 were left out because a character would be shown with the wrong reading, a surname would be explained as an adjective, or people do not talk like that. The English of others was corrected where it said something else ("This is my school" for 我们的学校) or where two sentences had the same English.
+- **Joined words:** everyday words made of course words (日本, 这里, 最近, 离开) are now explained as one word when tapped. Their readings follow CC-CEDICT.
+- **Characters:** the short meaning on the cards is the one a beginner needs (他 "he", not "other"). All dictionary senses are still on the character's own page.
+
 ## Characters, strokes and tracing
 
 - **Stroke order and tracing:** [Hanzi Writer](https://hanziwriter.org) 3.7.2 (MIT, `vendor/LICENSE-hanzi-writer.txt`).
 - **Stroke data:** `hanzi-writer-data` 2.0.1, derived from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and Arphic fonts under the Arphic Public License (`data/ARPHICPL.txt`).
-- **Character details:** meanings, radicals and components come from Make Me a Hanzi's `dictionary.txt`.
+- **Character details:** meanings, radicals and components come from Make Me a Hanzi's `dictionary.txt`; the short meanings were gone over by hand.
 - **Readings:** each character's reading is the one it has in the course words that contain it.
 
 ## Tones and pinyin chart

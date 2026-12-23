@@ -4,7 +4,7 @@ import { getState, save, strength, dueItems, liveStreak, todayXp, DAILY_GOAL, re
 import { hasVoice, say } from './speech.js';
 import { colored, spoken, CONTOURS, TONE_NAMES } from './pinyin.js';
 import { h, esc } from './util.js';
-import { play, hanzi, speakBtn, contour, sentenceLine, shortDef } from './exercises.js';
+import { play, hanzi, speakBtn, contour, sentenceLine } from './exercises.js';
 import { lessonSteps, reviewSteps, flashSteps, toneSteps, traceSteps } from './session.js';
 import { cloudStatus } from './cloud.js';
 
@@ -80,7 +80,7 @@ export function charsView(app) {
     const grid = h('div', { class: 'chargrid' });
     list.forEach((c) => {
       const s = strength(st.chars[c.ch]);
-      grid.append(h('button', { type: 'button', class: 'charcell' + (learnedChars.has(c.ch) ? ' seen' : ''), lang: 'zh-Hans', 'aria-label': `${c.ch} ${c.def}`, onclick: () => charDetail(app, c) },
+      grid.append(h('button', { type: 'button', class: 'charcell' + (learnedChars.has(c.ch) ? ' seen' : ''), lang: 'zh-Hans', 'aria-label': `${c.ch} ${c.en}`, onclick: () => charDetail(app, c) },
         h('span', { class: 'hz' }, c.ch), h('span', { class: 'meter', style: `--s:${s}` })));
     });
     root.append(h('section', {}, h('h2', {}, `HSK ${lvl}`, h('span', { class: 'muted sm' }, ` · ${list.length} characters`)), grid));
@@ -97,13 +97,14 @@ export async function charDetail(app, c) {
     h('div', { class: 'chartop' }, box,
       h('div', {},
         h('div', { class: 'py lg', html: c.py.map((p) => colored(p)).join(' / ') }),
-        h('p', {}, c.def || ''),
+        h('p', {}, c.en),
+        h('p', { class: 'muted sm' }, `In the dictionary: ${c.def}`),
         h('p', { class: 'muted sm' }, rec ? `Strength ${Math.round(strength(rec) * 100)}% · traced ${rec.traced || 0}×${rec.acc != null ? ` · accuracy ${Math.round(rec.acc * 100)}%` : ''}` : 'Not traced yet'),
         hasVoice() ? speakBtn(c.ch) : null)),
     h('h3', {}, 'Radical'),
-    h('p', {}, h('span', { class: 'hz', lang: 'zh-Hans' }, c.radical || '—'), ' ', h('span', { class: 'muted' }, c.radical_def || '')),
+    h('p', {}, h('span', { class: 'hz', lang: 'zh-Hans' }, c.radical || '—'), ' ', h('span', { class: 'muted' }, c.radical_en)),
     c.comps.length ? h('h3', {}, 'Built from') : null,
-    c.comps.length ? h('div', { class: 'chips' }, ...c.comps.map((x) => h('span', { class: 'chip' }, h('span', { class: 'hz', lang: 'zh-Hans' }, x.c), ' ', h('span', { class: 'muted' }, shortDef(x.d) || '—')))) : null,
+    c.comps.length ? h('div', { class: 'chips' }, ...c.comps.map((x) => h('span', { class: 'chip' }, h('span', { class: 'hz', lang: 'zh-Hans' }, x.c), ' ', h('span', { class: 'muted' }, x.en)))) : null,
     h('h3', {}, 'In your words'),
     h('ul', { class: 'wordlist' }, ...words.map((w) => h('li', {}, h('span', { class: 'hz', lang: 'zh-Hans' }, w.zh), ' ', h('span', { html: colored(w.py) }), ' ', h('span', { class: 'muted' }, w.en)))),
     h('div', { class: 'row' },

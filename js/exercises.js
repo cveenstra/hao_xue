@@ -5,6 +5,7 @@ import { say, hasVoice } from './speech.js';
 import { colored, marks, spoken, checkTyped, tonesOf, CONTOURS, TONE_NAMES } from './pinyin.js';
 import { h, esc, shuffle, options } from './util.js';
 import { tonePattern } from './session.js';
+import { orders } from './orders.js';
 
 const HEARTS = 5;
 
@@ -160,7 +161,7 @@ export function play(root, steps, opts) {
       card.classList.add(outcome);
       fb.innerHTML = '';
       const label = outcome === 'right' ? 'Correct' : outcome === 'peek' ? 'Here it is' : 'Not quite';
-      fb.append(h('strong', {}, label), answerText ? h('div', { class: 'answer', html: answerText }) : null, extra || null);
+      fb.append(...[h('strong', {}, label), answerText ? h('div', { class: 'answer', html: answerText }) : null, extra].filter(Boolean));
       mark(step, outcome);
       checkBtn.disabled = false; checkBtn.textContent = 'Continue';
       checkBtn.onclick = next;
@@ -287,8 +288,10 @@ export function play(root, steps, opts) {
       }
       case 'build': {
         const s = step.sentence;
-        const toks = s.tokens.filter((t) => t.startsWith?.('w')).map((id) => D.byId[id]);
-        const extra = shuffle(step.pool.flatMap((x) => x.tokens).filter((t) => t.startsWith('w') && !s.tokens.includes(t))).slice(0, 2).map((id) => D.byId[id]);
+        const toks = s.tokens.map((t) => D.byId[t]).filter(Boolean);
+        const others = new Set(step.pool.flatMap((x) => x.tokens).filter((t) => D.byId[t] && !toks.some((x) => x.zh === D.byId[t].zh)));
+        const extra = shuffle([...others]).slice(0, 2).map((id) => D.byId[id]);
+        const right = orders(s.tokens.map((t) => D.byId[t]?.zh ?? t));
         const bank = h('div', { class: 'bank' }), line = h('div', { class: 'answerline', 'aria-label': 'Your sentence' });
         const tileFor = (x) => {
           const b = h('button', { class: 'tile', type: 'button', lang: 'zh-Hans', html: `<span class="hz">${esc(x.zh)}</span>${showPinyin(x) ? `<span class="py sm">${colored(x.py)}</span>` : ''}` });
@@ -299,7 +302,7 @@ export function play(root, steps, opts) {
         shuffle([...toks, ...extra]).forEach((x) => bank.append(tileFor(x)));
         const f = frame(step, { title: 'Translate this sentence', body: h('div', {}, h('p', { class: 'en big' }, s.en), line, bank),
           answerText: `<span lang="zh-Hans">${esc(s.zh)}</span><br>${sentencePy(s.tokens)}`,
-          check: () => { const got = [...line.children].map((b) => b._w.zh).join(''); const want = toks.map((x) => x.zh).join(''); return got === want ? 'right' : 'wrong'; } });
+          check: () => (right.includes([...line.children].map((b) => b._w.zh).join('')) ? 'right' : 'wrong') });
         return;
       }
       case 'sentmeaning': {
@@ -377,7 +380,7 @@ export function play(root, steps, opts) {
     const box = h('div', { class: 'tracebox', 'aria-label': `Trace ${ch}` });
     const info = h('div', { class: 'traceinfo' },
       h('div', { class: 'py lg', html: (c?.py || []).map((p) => colored(p)).join(' / ') }),
-      h('p', { class: 'muted' }, c?.def || ''),
+      h('p', { class: 'muted' }, c?.en || ''),
       step.word ? h('p', { class: 'muted sm' }, `as in `, h('span', { lang: 'zh-Hans' }, step.word.zh), ` ${step.word.en}`) : null);
     const status = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite' }, 'Watch the strokes, then trace them in order.');
     const card = h('div', { class: 'card ex trace' }, h('h2', { class: 'prompt' }, 'Trace the character'), h('div', { class: 'tracewrap' }, box, info), status);
@@ -428,9 +431,8 @@ function charChips(w) {
   const chips = [...w.zh].map((ch) => D.charMap[ch]).filter(Boolean);
   if (chips.length < 2 && !(chips[0]?.comps?.length)) return null;
   return h('div', { class: 'chips' }, ...chips.map((c) => h('span', { class: 'chip', title: c.def },
-    h('span', { class: 'hz', lang: 'zh-Hans' }, c.ch), ' ', h('span', { class: 'muted' }, shortDef(c.def)))));
+    h('span', { class: 'hz', lang: 'zh-Hans' }, c.ch), ' ', h('span', { class: 'muted' }, c.en))));
 }
-export const shortDef = (d) => (d || '').split(/[;,]/)[0].slice(0, 28);
 
 export function sentenceLine(tokens) {
   return h('div', { class: 'sentline', lang: 'zh-Hans' }, ...tokens.map((t) => {

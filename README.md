@@ -1,6 +1,6 @@
 # 好学 Hào Xué
 
-A Mandarin course for English speakers that runs in the browser, built around tones and handwriting. It covers HSK 1 and 2: 304 words, 347 characters, 348 example sentences, 18 units and 64 lessons.
+A Mandarin course for English speakers that runs in the browser, built around tones and handwriting. It covers HSK 1 and 2: 304 words, 347 characters, 342 example sentences, 18 units and 64 lessons.
 
 **Use it:** https://cveenstra.github.io/hao_xue/ (progress saved in your browser)
 
@@ -24,8 +24,8 @@ A Mandarin course for English speakers that runs in the browser, built around to
   - pick the pinyin
   - type the pinyin (tone marks or numbers)
   - match pairs
-  - build a sentence from word tiles
-  - read a sentence (tap any word for its meaning)
+  - build a sentence from word tiles (今天我… and 我今天… both count: a time word may stand on either side of the subject)
+  - read a sentence (tap any word for its meaning; everyday words made of two course words, like 这里 or 日本, are explained as one)
   - listening
   - tracing
 - **Review.** Spaced repetition on 1, 3, 7, 16, 35 and 80-day steps, and flashcard decks per unit.
@@ -46,6 +46,10 @@ The same files also run as a private claude.ai artifact. `node scripts/build-art
 - ids, references, and that sentences rebuild from their word tokens
 - stroke data for every character
 - multiple-choice answer-length bias
+- that no two words, and no two sentences, share their English
+- that a sentence uses only words taught by then, and ends with full-width punctuation
+
+`scripts/corrections.py` holds everything that was changed by hand, with a reason. `python3 scripts/apply_corrections.py` puts it into the data and `--check` proves the data is up to date. `node --test test/` tests the word orders and proves that each data check catches its fault.
 
 See [SOURCES.md](SOURCES.md) for every source, licence and judgement call.
 

@@ -10,6 +10,7 @@ Run: SRC=/path/to/downloads python3 scripts/build_data.py
 import json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__))
 from cedict import load_cedict, num_to_marks, norm_marked, syl_to_marks
+import corrections
 import course_plan as P
 
 SRC = os.environ['SRC']
@@ -272,11 +273,12 @@ for base, chs in MINIMAL.items():
     minimal.append(dict(base=base, items=row))
 
 os.makedirs(OUT, exist_ok=True)
-course = dict(units=units, lessons=lessons, words=[words[w] for w in order], sentences=kept)
-json.dump(course, open(os.path.join(OUT, 'course.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump(dict(chars=list(chars.values())), open(os.path.join(OUT, 'chars.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump(dict(initials=INITIALS, finals=[f.replace('v', 'ü') for f in FINALS], chart=chart, minimal=minimal),
-          open(os.path.join(OUT, 'pinyin.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+documents = corrections.apply(
+    dict(units=units, lessons=lessons, words=[words[w] for w in order], sentences=kept),
+    dict(chars=list(chars.values())),
+    dict(initials=INITIALS, finals=[f.replace('v', 'ü') for f in FINALS], chart=chart, minimal=minimal))
+for name, document in zip(('course', 'chars', 'pinyin'), documents):
+    json.dump(document, open(os.path.join(OUT, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'units {len(units)} lessons {len(lessons)} words {len(order)} sentences {len(kept)} chars {len(chars)} grammar {sum(len(l["grammar"]) for l in lessons)}')
 print('left out:', *left_out, sep='\n  ')
 
