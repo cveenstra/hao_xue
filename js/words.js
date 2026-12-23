@@ -16,8 +16,8 @@ const plain = (part) => sylls(part.replace(/[1-5]$/, '5'))[0].text;
 const SOUND = /[a-zü]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*/gi;
 /** Text of the course with characters or pinyin in it: those get the letters of the app. */
 export const mixed = (text) => prose(text.replace(/(^|[\s(])'([^']+)'(?=[\s.,;:?)]|$)/g, '$1“$2”')).replace(SOUND, (w) => `<span class="tr">${w}</span>`).replace(/\p{Script=Han}+(?:[，。？！]\p{Script=Han}*)*/gu, (w) => zh(w));
-/** What a word or a character means. A few meanings name another word: “husband (in 丈夫)”. */
-export const meaning = (en) => prose(en).replace(/\p{Script=Han}+/gu, (w) => zh(w));
+/** What a word or a character means. A few meanings name another word: “husband (in 丈夫)”, one is “’s”, and one quotes a word. */
+export const meaning = (en) => prose(en.replace(/(^|\s)'(?=s\b)/g, '$1’').replace(/(^|\s)'([^']+)'/g, '$1“$2”')).replace(/\p{Script=Han}+/gu, (w) => zh(w));
 /** The words of a sentence, for a line of text: it may break between two of them. */
 export const line = (db, tokens) => zh(inRow(tokens.map((t) => db.word[t]?.zh ?? t)));
 

@@ -11,11 +11,10 @@ import { charSign, contour, contours, glossOf, meaning, mixed, paper, py, said, 
 const small = (html) => `<small>${html}</small>`;
 const facts = (list) => (list.length ? `<div class="facts">${list.map((x) => `<p>${x}</p>`).join('')}</div>` : '');
 
-/** What else there is to say about a word, in short lines: how it is said, how it is used, what its characters mean. */
-export const factsOf = (db, w) => [
-  said(w), w.note && mixed(w.note),
-  writable(db, w).length > 1 && [...new Set(writable(db, w))].map((c) => `${zh(c)} ${prose(brief(db.char[c].en))}`).join(', '),
-].filter(Boolean);
+/** What else there is to say about a word, in short lines: how it is said, and how it is used. */
+export const factsOf = (w) => [said(w), w.note && mixed(w.note)].filter(Boolean);
+/** What the characters of a longer word mean one by one. */
+const partsOf = (db, w) => (writable(db, w).length > 1 ? [[...new Set(writable(db, w))].map((c) => `${zh(c)} ${meaning(brief(db.char[c].en))}`).join(', ')] : []);
 
 export const makeKinds = (db) => {
   const word = (step) => db.word[step.id];
@@ -29,7 +28,7 @@ export const makeKinds = (db) => {
 
   return {
     // ---------- To read ----------
-    word: { does: 'read', show: (step, ctx) => ({ ask: 'A new word', hero: wordSign(ctx, word(step)) + facts(factsOf(db, word(step))), say: word(step).zh }) },
+    word: { does: 'read', show: (step, ctx) => ({ ask: 'A new word', hero: wordSign(ctx, word(step)) + facts([...factsOf(word(step)), ...partsOf(db, word(step))]), say: word(step).zh }) },
     tip: { does: 'read', show: (step) => { const tip = db.lesson[step.id].grammar[step.n]; return { ask: mixed(tip.title), hero: sign(paper(db, tip.tokens), textLine('meaning', prose(tip.en))) + `<div class="tip"><p>${mixed(tip.text)}</p></div>`, say: tip.zh }; } },
 
     // ---------- Words ----------
@@ -41,7 +40,7 @@ export const makeKinds = (db) => {
       does: 'type', check: (step, text) => { const is = checkTyped(text, word(step).py); return is === 'tones' ? { ok: false, note: 'The letters are right. Look at the tones.' } : { ok: is === 'ok' }; },
       show: (step, ctx) => ({ ask: 'Write the pinyin', hero: wordSign(ctx, word(step), { asked: ['py'] }), right: marks(word(step).py), hint: 'Tones as numbers (ni3 hao3) or as marks', say: word(step).zh, sayLater: true, ...saidLater(word(step)) }),
     },
-    match: { does: 'match', show: (step) => ({ ask: 'Which belong together?', pairs: step.ids.map((id) => ({ id, key: `w:${id}`, left: zh(db.word[id].zh), right: prose(brief(db.word[id].en)), say: db.word[id].zh })) }) },
+    match: { does: 'match', show: (step) => ({ ask: 'Which belong together?', pairs: step.ids.map((id) => ({ id, key: `w:${id}`, left: zh(db.word[id].zh), right: meaning(brief(db.word[id].en)), say: db.word[id].zh })) }) },
     card: { does: 'flip', show: (step, ctx) => ({ ask: 'Do you know this one?', hero: wordSign(ctx, word(step), { asked: ['py', 'en'] }), say: word(step).zh }) },
 
     // ---------- Sentences ----------
@@ -55,7 +54,7 @@ export const makeKinds = (db) => {
         const s = db.sentence[step.id], need = s.tokens.filter((t) => db.word[t]), places = (id) => step.tiles.flatMap((t, i) => (t === id ? [String(i)] : []));
         return {
           ask: 'Write this in Chinese', hero: sign(textLine('meaning given', prose(s.en)), paper(db, s.tokens, { asked: true })), say: s.zh, sayLater: true,
-          tiles: step.tiles.map((id, i) => ({ id: String(i), html: zh(db.word[id].zh), under: shows(ctx, db.word[id]) ? py(db.word[id].py) : '', hint: prose(brief(db.word[id].en)), say: db.word[id].zh })),
+          tiles: step.tiles.map((id, i) => ({ id: String(i), html: zh(db.word[id].zh), under: shows(ctx, db.word[id]) ? py(db.word[id].py) : '', hint: meaning(brief(db.word[id].en)), say: db.word[id].zh })),
           right: need.map((id, n) => places(id)[need.slice(0, n).filter((x) => x === id).length]),
         };
       },

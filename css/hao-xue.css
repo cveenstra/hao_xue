@@ -50,7 +50,8 @@ p { line-height: 1.4; }
 .sign .asked::after { background: linear-gradient(transparent calc(var(--step) - 0.28em), var(--rule) 0 calc(var(--step) - 0.28em + 1.5px), transparent 0) 0 0 / 100% var(--step) repeat-y; }
 .sign :is(.squares, .paper).asked { min-width: 0; }
 .sign :is(.squares, .paper).asked::after { content: none; } /* their squares keep the place */
-.facts { justify-items: center; text-align: center; text-wrap: balance; }
+.facts { justify-items: center; text-align: center; }
+.facts, .hint, .note, .rule p, .setting p { text-wrap: balance; }
 
 /* A word: every character in its square, the pinyin on the lines above it */
 .squares { --c: min(calc((var(--room) - 2px) / var(--n)), calc(5.4rem * var(--f))); --p: max(1.5rem, calc(var(--c) * 0.35)); flex: none; display: flex; border: solid var(--rule); border-width: 1.5px 0 1.5px 1.5px; font-family: var(--script); }
@@ -109,6 +110,7 @@ p { line-height: 1.4; }
 .option .contours { gap: 3px; margin-bottom: 3px; }
 .option .which { display: block; font-size: 1rem; }
 .write input { font-family: var(--script); font-weight: 500; }
+.settled .tray:empty { visibility: hidden; }
 .half { border-radius: 0; }
 .half.left-side .what { font-size: calc(clamp(1.5rem, min(46cqh, 42cqw), 5.5rem) * var(--hold, 1)); }
 .pairs, .pairs .column { gap: 0; }
@@ -200,7 +202,10 @@ p { line-height: 1.4; }
 .of-word .found { line-height: 1.25; }
 
 .page.tones { --cols: 5; }
-.tone-card { padding: 8px 2px 6px; gap: 0; }
+.page.tones .parts { column-gap: 0; padding-inline: 1px; }
+/* Only the cards grow. This is weaker than the kit's rule for the probe, where nothing may grow. */
+:where(.page.tones) .parts { grid-template-rows: min-content minmax(min-content, var(--row-most, min-content)); grid-auto-rows: minmax(min-content, 72px); }
+.tone-card { padding: 8px 2px 6px; gap: 0; border-radius: 0; box-shadow: 0 0 0 1px var(--rule); }
 .tone-card .contour { width: 48px; }
 .tone-card .name { font-size: 0.9375rem; color: var(--soft); }
 .tone-card .glyph { font-size: 2.25rem; line-height: 1.25; font-weight: 500; }
@@ -217,18 +222,25 @@ p { line-height: 1.4; }
 .none small { max-width: 4.5rem; color: var(--soft); }
 .page.syllables { --cols: 4; --row-most: 88px; }
 .page.initial { --cols: 1; --row-most: 34px; }
-.start { font-size: 1.625rem; font-weight: 500; }
+.start { font-size: clamp(1.25rem, calc(7 * var(--w)), 1.625rem); font-weight: 500; white-space: nowrap; }
+.syllables .cell { padding-inline: 2px; }
 .cell.four-tones { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 30px; padding: 0; font-size: clamp(1rem, calc(4.9 * var(--w)), 1.1875rem); }
 .change { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; }
 .change .writing { font-size: 1.75rem; line-height: 1.3; min-width: 3em; font-weight: 500; }
 .change .icon { width: 20px; height: 20px; color: var(--soft); }
 .rule { padding-bottom: 10px; border-bottom: 1.5px solid var(--line); }
+.rule.line { grid-template-columns: 6.75rem minmax(0, 1fr); }
+.rule.line .tr { font-size: 1.5rem; line-height: 1.25; font-weight: 500; }
+.wide .rule.line { grid-template-columns: 10rem minmax(0, 1fr); }
+@media (max-width: 359px) { .rule.line { grid-template-columns: 5rem minmax(0, 1fr); } .rule.line .tr { font-size: 1.25rem; } }
+.main.danger { background: var(--seal); color: var(--cut); }
 
 /* ---------- A computer: two columns for what is a list on a phone ---------- */
 .wide :is(.char, .word, .grammar) { --cols: 2; }
-.wide .page.tones { --cols: 10; }
-.wide .page.tones :is(.tone-card, .row) { grid-column: span 2; }
-.wide .page.tones .row { grid-column: span 5; max-height: 72px; }
+:is(.wide, .side) .page.tones { --cols: 10; }
+:is(.wide, .side) .page.tones .tone-card { grid-column: span 2; }
+:is(.wide, .side) .page.tones .row { grid-column: span 5; }
+:is(.wide, .side) .page.tones .row:nth-last-child(odd) { width: calc(100% - var(--gap)); margin-inline-start: var(--gap); }
 .wide :is(.char, .word, .grammar) :is(.row, .example) { grid-column: auto; }
 .wide .page.tones { --row-most: 210px; }
 .wide .tone-card .contour { width: 84px; }
@@ -249,7 +261,6 @@ p { line-height: 1.4; }
   .tall .tone-card .contour { width: 84px; }
   .tall .tone-card .glyph { font-size: 3rem; }
   .tall .tone-card .tr { font-size: 1.375rem; }
-  .tall .page.tones .row { max-height: 76px; }
   .tall :is(.in-a-row, .minimal) { --row-most: 158px; }
   .tall .pair .writing, .tall .apart .glyph { font-size: 2.25rem; }
   .tall .pair .contour { width: 42px; }

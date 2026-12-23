@@ -1,6 +1,6 @@
 // The Mandarin app: the one frozen object that the kit draws (see kit/contract.js). Pure.
 import { freeze } from '../kit/names.js';
-import { prose } from '../kit/html.js';
+import { printed } from '../kit/html.js';
 import { brief, buildCards, buildLesson, buildReview, buildTones, buildUnitPractice, buildUnitTest, buildWriting, indexData, knows, TEST } from './engine.js';
 import { makeKinds } from './kinds.js';
 import { marks } from './pinyin.js';
@@ -15,10 +15,10 @@ export const DATA = Object.freeze(['course', 'chars', 'pinyin', 'strokes-1', 'st
 const namesOf = (db, lesson) => {
   const words = lesson.words.map((id) => ({ zh: db.word[id].zh, en: brief(db.word[id].en).split(',')[0] })), long = (list) => list.reduce((n, w) => n + w.zh.length, 0);
   const named = [...words.filter((w) => w.en.length <= 14), ...words.filter((w) => w.en.length > 14)].reduce((list, w) => (list.length < 3 && long(list) + w.zh.length <= 6 ? [...list, w] : list), []);
-  return { zh: named.map((w) => w.zh).join(' '), en: named.map((w) => w.en).join(', ') };
+  return { zh: named.map((w) => w.zh).join(' '), en: printed(named.map((w) => w.en).join(', ')) };
 };
 /** The words in the squares of a unit, with how they are said and what they mean. */
-const spelled = (db, unit) => PHRASES[unit].map((text) => db.words.find((w) => w.zh === text)).map((w) => `<span class="heard">${py(w.py)}<small>${prose(brief(w.en))}</small></span>`).join('');
+const spelled = (db, unit) => PHRASES[unit].map((text) => db.words.find((w) => w.zh === text)).map((w) => `<span class="heard">${py(w.py)}<small>${meaning(brief(w.en))}</small></span>`).join('');
 
 /** `files` has the content of data/course.json and so on, by name. */
 export const makeApp = (files) => {

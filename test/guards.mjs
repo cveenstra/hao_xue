@@ -15,6 +15,7 @@ export default [
   // What is on the screen
   ['“null” stands under every answer', 'test/questions', 'nothing is missing', 'js/kinds.js', '<span class="later">${said(w)}</span>` } : {})', '<span class="later">${said(w)}</span>` } : { note: `<span class="later">${null}</span>` })'],
   ['a syllable of a word with 儿 is lost', 'test/questions', 'does not stop the app', 'js/words.js', 'parts: i === chars.length - 1 ? parts.slice(i) : parts.slice(i, i + 1)', 'parts: [parts[i]]'],
+  ['a quote mark of a typewriter is on the screen', 'test/questions', 'those of a book', 'js/words.js', ".replace(/(^|\\s)'([^']+)'/g, '$1“$2”')", ''],
   ['a tap explains another word', 'test/questions', 'a tap on a word in a sentence explains that word', 'js/words.js', "${act('gloss', i)}>${inside}", "${act('gloss', 0)}>${inside}"],
   ['the meaning is there while you listen', 'test/questions', 'what is asked is not on the screen', 'js/kinds.js', "asked: ['zi', 'py', 'en'], top: hear(word(step).zh) }), options: inChinese", "asked: ['zi', 'py'], top: hear(word(step).zh) }), options: inChinese"],
   ['a question about tones shows them', 'test/questions', 'without their marks', 'js/words.js', "parts.map(plain).join('')", "toned(parts.join(' '))"],

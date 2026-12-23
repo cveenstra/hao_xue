@@ -6,11 +6,11 @@
 // its mark says: right after publishing, a server can still give an old file here and
 // there, and a mix of old and new is never kept. The browser tries again later.
 const PREFIX = "hao_xue-";
-const VERSION = "c49f21319ecd";
+const VERSION = "b43477b0c141";
 const FILES = {
  "art/mi-day.svg": "13cca7c58e759898",
  "art/mi-night.svg": "2efd77b38c6e5473",
- "css/hao-xue.css": "dddd599b25f8cdbd",
+ "css/hao-xue.css": "e185fa54f5e72c37",
  "data/chars.json": "0fd1eb0a6bdd46c0",
  "data/course.json": "b2cd1d42cc970e2f",
  "data/pinyin.json": "94ebb6ec6397dfdb",
@@ -26,16 +26,16 @@ const FILES = {
  "icons/plate-512.png": "8e0c72e89784c3de",
  "index.html": "b2d58cd4c0227691",
  "js/engine.js": "e3f46c3407348b00",
- "js/hao-xue.js": "69c97ac465ce885c",
- "js/kinds.js": "7c119cf0453c4685",
+ "js/hao-xue.js": "fc3993bfa66b558b",
+ "js/kinds.js": "5b85e62b203da0df",
  "js/main.js": "1f584c345c3a2f23",
  "js/orders.js": "2f4c85a6f34a9a63",
  "js/pinyin.js": "595e5a388b0ec7e2",
  "js/saved.js": "16bc81c7adf0be9b",
  "js/sheet.js": "f2320653783efdc9",
- "js/sheets.js": "5debbfb341830bc6",
+ "js/sheets.js": "d0308185192df04a",
  "js/strokes.js": "14f41fcc69516541",
- "js/words.js": "54144f5b7817bbe4",
+ "js/words.js": "1af2a6c3a26ad5dc",
  "kit/backup.js": "597c8bd94956d2b6",
  "kit/cloud.js": "96c50ddf11f75706",
  "kit/course.js": "2e141f00aab1340c",

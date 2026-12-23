@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkApp, stepFaults } from '../kit/contract.js';
-import { printed, tapsOf, wordsOf } from '../kit/html.js';
+import { tapsOf, wordsOf } from '../kit/html.js';
 import { PAIRS, patternOf, Q, TONES } from '../js/engine.js';
 import { joints, marks } from '../js/pinyin.js';
 import { glossOf, paper, squares } from '../js/words.js';
@@ -21,7 +21,7 @@ const STEPS = [
   ...inTones(TONES).map(([p, w]) => Q.tone(db, p, 1, () => [w])), ...inTones(PAIRS).flatMap(([p, w]) => [false, true].map((heard) => Q.pair(db, p, 1, () => [w], heard))), ...TONES.flatMap((t) => [1, 2, 3, 4, 5, 6].map((seed) => Q.heard(db, t, seed))),
 ];
 const shown = (step, ctx = WAYS[0]) => APP.kinds[step.kind].show(step, ctx), of = (...kinds) => STEPS.filter((s) => kinds.includes(s.kind));
-const chinese = (text) => text.replace(/[^\p{Script=Han}]/gu, ''), latin = (text) => text.replace(/\p{Script=Han}/gu, ' '), means = (text, en) => text.replace(/\s/g, '').includes(printed(en).replace(/\s/g, ''));
+const chinese = (text) => text.replace(/[^\p{Script=Han}]/gu, ''), latin = (text) => text.replace(/\p{Script=Han}/gu, ' '), bare = (text) => text.replace(/\s/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"'), means = (text, en) => bare(text).includes(bare(en));
 
 test('the kit accepts the app', () => { assert.deepEqual(checkApp(APP), []); });
 test('every word, sentence and character can be asked in every way, and nothing is missing', () => {
@@ -34,6 +34,11 @@ test('every page of a word or a character can be opened', () => {
     assert.doesNotMatch(text, /\b(?:null|undefined|NaN)\b|\[object/, `${name}/${id}`);
     assert.ok(text.includes(name === 'word' ? marks(db.word[id].py).split(' ')[0] : id), `${name}/${id}`);
   }
+});
+test('quote marks and apostrophes are those of a book, on every page and in every question', () => {
+  const typewriter = (html) => wordsOf(html).match(/.{0,20}["'].{0,20}/)?.[0];
+  assert.deepEqual(Object.entries(APP.sheets).flatMap(([name, { ids, show }]) => ids.map((id) => { const { title, parts } = show(WAYS[0], id); return typewriter([title, ...parts].join(' ')); })).filter(Boolean), []);
+  assert.deepEqual(STEPS.map((step) => { const { ask, hero, options = [], tiles = [] } = shown(step); return typewriter([ask, hero, ...options.map((o) => o.html), ...tiles.flatMap((t) => [t.html, t.under, t.hint])].join(' ')); }).filter(Boolean), []);
 });
 
 // ---------- 儿 ----------

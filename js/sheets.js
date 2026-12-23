@@ -60,10 +60,10 @@ export const makeSheets = (db) => {
     char: { ids: all, show: (ctx, id) => {
       const c = db.char[id], card = ctx.progress.srs[`c:${id}`];
       return {
-        title: printed(c.en), say: id, up: { sheet: 'set', id: unitOf(c.first).id }, ...beside(all, all.indexOf(id), 'char'),
+        title: `Character ${all.indexOf(id) + 1} of ${all.length}`, say: id, up: { sheet: 'set', id: unitOf(c.first).id }, ...beside(all, all.indexOf(id), 'char'),
         parts: [
           large(charSign(c)),
-          `<p>${c.comps.length ? `Built from ${listed(c.comps.map((x) => `${zh(x.c)} ${prose(x.en)}`))}. ` : ''}${c.radical === id ? 'It is a radical itself.' : `Its radical is ${zh(c.radical)}, ${prose(c.radical_en)}.`}</p>`, `<p class="note">In the dictionary: ${prose(c.def)}.</p>`,
+          `<p>${c.comps.length ? `Built from ${listed(c.comps.map((x) => `${zh(x.c)} ${prose(x.en)}`))}. ` : ''}${c.radical === id ? 'It is a radical itself.' : `Its radical is ${zh(c.radical)}, ${prose(c.radical_en)}.`}</p>`, `<p class="note">In the dictionary: ${meaning(c.def)}.</p>`,
           ...c.words.filter((w) => db.word[w]).map((w) => row('go', `word/${w}`, `${zh(db.word[w].zh)}<span class="found"><span>${py(db.word[w].py)}</span><span>${meaning(db.word[w].en)}</span></span>`, 'of-word')),
           sits(ctx, `c:${id}`, card ? ` Written ${count(card.seen, 'time')}, ${card.seen - card.miss} of them right.` : ''),
         ],
@@ -117,9 +117,9 @@ export const makeSheets = (db) => {
     word: { ids: [...db.words, ...db.extras].map((w) => w.id), show: (ctx, id) => {
       const w = db.word[id], lesson = db.lessons[db.at[id]], examples = db.sentences.filter((s) => s.tokens.includes(id)), more = examples.length - EXAMPLES;
       return {
-        title: printed(w.en), up: { sheet: 'words' }, say: w.zh,
+        title: 'Word', up: { sheet: 'words' }, say: w.zh,
         parts: [
-          large(wordSign(ctx, w)), ...factsOf(db, w).map((x) => `<p>${x}</p>`),
+          large(wordSign(ctx, w)), ...factsOf(w).map((x) => `<p>${x}</p>`),
           ...[...new Set(w.zh)].filter((c) => db.char[c]).map((c) => row('go', `char/${c}`, `${zh(c)}<span class="found"><span>${db.char[c].py.map(py).join(' / ')}</span><span>${meaning(db.char[c].en)}</span></span>`, 'of-word')),
           ...examples.slice(0, EXAMPLES).map((s) => `<div class="example">${line(db, s.tokens)}${sayButton(ctx, s.zh)}<p>${reading(db, s.tokens)}</p><p>${prose(s.en)}</p></div>`),
           ...(more > 0 ? [`<p class="note">${count(more, 'other sentence')} of the course ${more === 1 ? 'has' : 'have'} this word too.</p>`] : []),

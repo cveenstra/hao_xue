@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkTyped, CONTOURS, joints, marks, spoken, syl, tonesOf } from '../js/pinyin.js';
-import { mixed, reading, rowOf } from '../js/words.js';
+import { meaning, mixed, reading, rowOf } from '../js/words.js';
 import { db } from './app.mjs';
 
 const words = [...db.words, ...db.extras], join = (py) => joints(py).map((s) => s.before + s.text).join('');
@@ -43,6 +43,7 @@ test('Chinese and pinyin inside an English text get their own letters, English d
   assert.equal(html.match(/class="tr"/g).length, 2);
   assert.equal(html.match(/lang="zh-Hans"/g).length, 2);
   assert.ok(html.includes('It’s “yes”.') && !/<[^>]*>\s*(?:Use|tone)/.test(html), html);
+  assert.deepEqual(["particle for 's, of", "'s; of", "honorific for 'you'", "a person's age"].map(meaning), ['particle for ’s, of', '’s; of', 'honorific for “you”', 'a person’s age']);
 });
 test('a sentence in pinyin has spaces between words and marks as in print', () => {
   const s = db.sentences.find((x) => x.tokens.length > 4 && x.zh.includes('，') && x.zh.endsWith('。')), text = reading(db, s.tokens).replace(/<[^>]*>/g, '');
