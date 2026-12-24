@@ -219,6 +219,8 @@ p { line-height: 1.4; }
 @media (max-width: 379px) { .pair small { font-size: 0.8125rem; } }
 @media (max-width: 339px) { .page.in-a-row { --pad: 12px; } }
 .tall .bar.build .main { min-width: 116px; }
+/* Three buttons in one bar: on a narrow phone they stand closer together, with room to spare for letters that are a little wider */
+@media (max-width: 379px) { .tall .bar.build { gap: 6px; } .tall .bar.build .quiet { font-size: 0.9375rem; padding-inline: 4px; } .tall .bar.build .main { min-width: 104px; } }
 @media (max-width: 339px) { .tall .bar.build .quiet { font-size: 0.875rem; } .tall .bar.build .main { min-width: 72px; padding-inline: 8px; } }
 .pair .writing { font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
 .apart .glyph { font-size: 2rem; line-height: 1.2; font-weight: 500; }
