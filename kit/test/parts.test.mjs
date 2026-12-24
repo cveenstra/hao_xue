@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apart, one, roll, seedOf, shuffled, some, unlike } from '../dice.js';
 import { act, count, esc, listed, printed, prose, tapsOf, wordsOf } from '../html.js';
-import { largest, pack, pageOf, pagesOf, rowsOf } from '../pages.js';
+import { holdOf, largest, pack, pageOf, pagesOf, rowsOf } from '../pages.js';
 import { gap, inDays, inRow, large, sayButton, tappable, writingIn } from '../parts.js';
 import { along, follows } from '../pen.js';
 import { indexOf, search } from '../search.js';
@@ -57,6 +57,16 @@ test('a place is kept when the pages change', () => {
   assert.equal(pageOf([[0, 1, 2], [3, 4]], 4), 1);
   assert.equal(pageOf([[0], [1], [2], [3], [4]], 4), 4);
   assert.equal(pageOf([[0, 1, 2]], 7), 0);
+});
+test('a word is set smaller until its place holds it, on a device that sets each letter on whole pixels too', () => {
+  const smooth = (letters, size) => letters * 0.58 * size, whole = (letters, size) => letters * Math.ceil(0.58 * size - 0.2);
+  const seen = [smooth, whole].flatMap((wide) => [5, 9, 13].flatMap((letters) => [80, 101, 143, 200].flatMap((room) => [16, 21, 28].map((size) => {
+    const share = (hold) => room / wide(letters, size * hold), hold = holdOf(share);
+    assert.ok(share(hold) >= 1 && hold > 0.4 * Math.min(1, share(1)), `${letters} letters of ${size} px in ${room} px: ${hold}`);
+    return { hold, fits: share(1) >= 1 };
+  }))));
+  assert.ok(seen.filter((x) => x.fits).every((x) => x.hold === 1) && seen.some((x) => x.fits) && seen.some((x) => !x.fits), 'what fits keeps its size');
+  assert.ok(Math.abs(holdOf(() => 0.9) - (0.9 * 0.99) ** 5) < 1e-9, 'a place that never fits does not keep it going');
 });
 test('the largest size that fits', () => {
   assert.equal(largest(() => true, 1, 5), 5);

@@ -6,11 +6,11 @@
 // its mark says: right after publishing, a server can still give an old file here and
 // there, and a mix of old and new is never kept. The browser tries again later.
 const PREFIX = "hao_xue-";
-const VERSION = "daec55406e5e";
+const VERSION = "39f40b84e955";
 const FILES = {
  "art/mi-day.svg": "13cca7c58e759898",
  "art/mi-night.svg": "2efd77b38c6e5473",
- "css/hao-xue.css": "d44eb90b716ff063",
+ "css/hao-xue.css": "4d75007a86120b74",
  "data/chars.json": "0fd1eb0a6bdd46c0",
  "data/course.json": "b2cd1d42cc970e2f",
  "data/pinyin.json": "94ebb6ec6397dfdb",
@@ -43,10 +43,10 @@ const FILES = {
  "kit/frame.js": "f196243478492183",
  "kit/html.js": "f723fb8150a54d07",
  "kit/icons.js": "74858aa71a689013",
- "kit/kit.css": "2844eb6e03434513",
+ "kit/kit.css": "1fb5d5882f6bb5da",
  "kit/names.js": "1e7712923548cd47",
  "kit/own.js": "8b741ef823bae1b7",
- "kit/pages.js": "d2e44cc7dc69c059",
+ "kit/pages.js": "f8bc14feaa5bda89",
  "kit/parts.js": "f4bb6eb76a3cfd81",
  "kit/patch.js": "b4e5b28dbce52fe8",
  "kit/pen.js": "7447a6553450bbde",
@@ -56,7 +56,7 @@ const FILES = {
  "kit/sitting.js": "1867ec1ff5148651",
  "kit/spacing.js": "87dcef7411d79030",
  "kit/speech.js": "07461b008e0ca9e2",
- "kit/start.js": "8ccc0cd7c6dd10ae",
+ "kit/start.js": "9c58a75cfd1019f2",
  "kit/state.js": "40c968ea2cdb7908",
  "kit/store.js": "ebc6f8f400e79980",
  "kit/updates.js": "39c17dd10fd146c2",

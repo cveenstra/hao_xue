@@ -4,7 +4,7 @@
 import { fileName, fileOf, readFile } from './backup.js';
 import { cloudOf } from './cloud.js';
 import { frameOf } from './frame.js';
-import { largest, pagesOf } from './pages.js';
+import { holdOf, largest, pagesOf } from './pages.js';
 import { patch } from './patch.js';
 import { paceOf } from './settings.js';
 import { voiceOf } from './speech.js';
@@ -60,8 +60,7 @@ export const start = (app, root = document.getElementById('app')) => {
   };
   /** A word that is too long for its place is set smaller, so that it is never torn. */
   const holdWords = () => {
-    const tight = [...root.querySelectorAll('.top h1, .what, .head .script, .found')].map((e) => [e, e.clientWidth / e.scrollWidth]).filter(([, share]) => share < 1);
-    for (const [e, share] of tight) e.style.setProperty('--hold', (share * 0.99).toFixed(3));
+    for (const e of root.querySelectorAll('.top h1, .what, .head .script, .found')) holdOf((hold) => { if (hold < 1) e.style.setProperty('--hold', hold.toFixed(3)); return e.clientWidth / e.scrollWidth; });
   };
   const show = () => { patch(root, view(app, state, { ...frame, pages, cloud: cloud.status() })); holdWords(); };
   /** A sheet is drawn, measured, and drawn again in pages. The mark of the pages takes room too, so it is looked at twice. */

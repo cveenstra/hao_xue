@@ -40,3 +40,13 @@ export const largest = (fits, least, most, tries = 7) => {
   if (least >= 1 || most <= 1) return halve(least, most, tries);
   return fits(1) ? halve(1, most, tries) : halve(least, 1, tries);
 };
+/**
+ * How much smaller a word is set, so that its place holds it. `share` sets it at a size, and says
+ * how much of it is seen then: 1 is all of it. Where letters are set on whole pixels, the width
+ * of a word follows its size in steps, so it is looked at again, and then gets clearly smaller.
+ */
+const ROUNDS = 5;
+export const holdOf = (share, hold = 1, rounds = ROUNDS) => {
+  const seen = share(hold);
+  return seen >= 1 || !rounds ? hold : holdOf(share, hold * Math.min(seen * 0.99, rounds < ROUNDS ? 0.96 : 1), rounds - 1);
+};

@@ -10,7 +10,8 @@ const KINDS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 /** Serves `root` under `base`. For tests, `change(path, content)` may answer with other content, and `headers` are added. Gives { url, close, asked }. */
 export const serve = ({ root, base }, { port = 0, change = (_, content) => content, headers = {} } = {}) => new Promise((done) => {
   const asked = [];
-  const server = createServer(async (req, res) => {
+  // No connection is closed for being idle: Safari's engine may be asking over it at that very moment, and says "The network connection was lost".
+  const server = createServer({ keepAliveTimeout: 0 }, async (req, res) => {
     const { pathname } = new URL(req.url, 'http://x'), path = normalize(decodeURIComponent(pathname)).replace(/\/$/, '/index.html');
     asked.push(pathname);
     if (!path.startsWith(base) || path.includes('..')) { res.writeHead(404).end(); return; }

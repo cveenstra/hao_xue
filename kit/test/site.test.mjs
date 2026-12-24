@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { serve } from '../tools/serve.mjs';
 import config from '../../app.config.mjs';
 import { siteFiles } from '../tools/files.mjs';
 import { artifactOf } from '../tools/make-artifact.mjs';
@@ -136,4 +137,10 @@ test('it takes over only when the page says so', async () => {
   assert.ok(!w.asked.includes('skipWaiting'));
   w.say('something'); assert.ok(!w.asked.includes('skipWaiting'));
   w.say('change over'); assert.ok(w.asked.includes('skipWaiting'));
+});
+
+test('the server of the checks keeps its connections open, however long a browser says nothing', async () => {
+  const { url, close } = await serve({ root: join(import.meta.dirname, '../..'), base: '/x/' }), res = await fetch(url);
+  await res.text(); await close();
+  assert.deepEqual([res.status, res.headers.get('connection'), res.headers.get('keep-alive')], [200, 'keep-alive', null]);
 });

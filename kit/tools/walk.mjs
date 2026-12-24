@@ -8,6 +8,7 @@
 //   node kit/tools/walk.mjs                    all sizes, day and night
 //   node kit/tools/walk.mjs 390x844 dark       only those
 //   node kit/tools/walk.mjs --every 320x568    every word and every question of the course
+//   node kit/tools/walk.mjs wider              with letters a little wider, as Linux and some phones set them
 //   SHOTS=<folder> node kit/tools/walk.mjs …   and save a picture of each screen that is wrong
 //   BROWSER=webkit node kit/tools/walk.mjs …   in the browser that iPhones have, or firefox
 import { mkdirSync } from 'node:fs';
@@ -157,8 +158,11 @@ const walk = async (browser, url, { size, look, every, typing }) => {
   return { tag, shown, wrong };
 };
 
+/** A word is not as wide on every device: where each letter is set on whole pixels, ten letters can be 3 px wider. Chinese signs are whole already. */
+const WIDER = '\n*:not(:lang(zh-Hans), :lang(zh-Hant)) { letter-spacing: 0.3px !important; } :lang(zh-Hans), :lang(zh-Hant) { letter-spacing: 0 !important; }';
+
 if (import.meta.main) {
-  const config = await loadConfig(), site = await serve(config), args = process.argv.slice(2), every = args.includes('--every'), asked = args.filter((a) => /^\d+x\d+$/.test(a)), sizes = asked.length ? asked : SIZES, looks = LOOKS.filter((l) => !args.some((a) => LOOKS.includes(a)) || args.includes(l));
+  const args = process.argv.slice(2), change = (path, content) => (content && path === 'kit/kit.css' && args.includes('wider') ? `${content}${WIDER}` : content), config = await loadConfig(), site = await serve(config, { change }), every = args.includes('--every'), asked = args.filter((a) => /^\d+x\d+$/.test(a)), sizes = asked.length ? asked : SIZES, looks = LOOKS.filter((l) => !args.some((a) => LOOKS.includes(a)) || args.includes(l));
   if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
   const jobs = sizes.flatMap((size) => looks.flatMap((look) => [{ size, look, every }, ...(KEYS[size] && !every ? [{ size, look, every, typing: true }] : [])])).values(), browser = await launch(), found = [], began = Date.now();
   await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const job of jobs) { const r = await walk(browser, site.url, job).catch((e) => ({ tag: `${job.size} ${job.look}`, shown: 0, wrong: [`${job.size} ${job.look} stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`] })); found.push(...r.wrong); console.log(`${r.tag}: ${r.shown} screens, ${r.wrong.length} wrong`); } }));

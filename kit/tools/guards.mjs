@@ -74,6 +74,7 @@ const GUARDS = [
   ['the page says which answer is right before you choose', 'kit/test/view', 'the answer is not given away', 'kit/view.js', "const how = now.ok === null ? '' : o.id === s.right", 'const how = o.id === s.right'],
   ['the kit speaks of paint in an app that weaves', 'kit/test/view', 'counted in the words of the app', 'kit/view.js', '${esc(app.becomes)}.', 'painted.'],
   ['two buttons for the same sound', 'kit/test/view', 'has one button for it', 'kit/view.js', " && !tapsOf(s.hero ?? '').some(([what]) => what === 'say')", ''],
+  ['a word that is still too wide stays like that', 'kit/test/parts', 'smaller until its place holds it', 'kit/pages.js', 'seen >= 1 || !rounds', 'seen >= 1 || rounds < ROUNDS'],
   ['a button to hear it on a device without a voice', 'kit/test/parts', 'text for the screen', 'kit/parts.js', '(ctx.voice ?', '(true ?'],
   ['a button that says the answer', 'kit/test/view', 'hearing the word would give the answer away', 'kit/view.js', 'state.voice && (settled || !s.sayLater)', 'state.voice'],
   // The contract
@@ -96,6 +97,7 @@ const GUARDS = [
   ['old versions pile up', 'kit/test/site', 'throws away its own earlier copies', 'kit/tools/worker.js', 'names.filter((n) => n.startsWith(PREFIX) && n !== NAME)', '[]'],
   ['the copies of the other apps are thrown away', 'kit/test/site', 'nothing of the other apps', 'kit/tools/worker.js', 'n.startsWith(PREFIX) && ', ''],
   ['the worker does not wait to be asked', 'kit/test/site', 'only when the page says so', 'kit/tools/worker.js', "self.addEventListener('install', (e) => {", "self.addEventListener('install', (e) => { self.skipWaiting();"],
+  ['the server of the checks hangs up on a browser that says nothing', 'kit/test/site', 'keeps its connections open', 'kit/tools/serve.mjs', '{ keepAliveTimeout: 0 }, ', ''],
   ['a changed kit goes unnoticed', 'kit/test/site', 'the list of the kit sees', 'kit/tools/manifest.mjs', 'said.files[p] !== now.files[p]', 'false'],
   ['the copy for claude.ai asks for what it does not have', 'kit/test/site', 'the copy for claude.ai', 'kit/tools/make-artifact.mjs', ".replace(ONLY_OUTSIDE, '')", ''],
   // In a real browser: what the walker sees
@@ -108,6 +110,7 @@ const GUARDS = [
   ['the mark lies on the words of its answer', 'walk 320x568', 'a mark lies on the words', 'kit/kit.css', 'top: calc(var(--mark) / -2); right: calc(var(--mark) / -2);', 'top: -4px; right: -4px;'],
   ['half of the mark is under the next answer', 'walk 390x844', 'the mark on', 'kit/kit.css', 'position: absolute; z-index: 1; top: calc(var(--mark) / -2)', 'position: absolute; top: calc(var(--mark) / -2)'],
   ['a long word is not held in its button', 'walk 320x568', 'touches the edge', 'kit/start.js', "'.top h1, .what, ", "'.top h1, "],
+  ['a button gets narrower than its words', 'walk 667x375 wider', 'needs', 'kit/kit.css', '.quiet { flex: none; min-height: 48px; min-width: 48px;', '.quiet { max-width: 90px; min-height: 48px; min-width: 48px;'],
   ['the tabs stay while you type', 'walk 320x568', 'typing', 'kit/kit.css', '.keys :is(.top, .tabs, .hint)', '.keys .hint'],
   ['the app lies under the notch', 'walk 393x852', 'under the edge', 'kit/kit.css', 'padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);', ''],
   ['the pages are cut for a larger window', 'walk 320x568', 'runs out of', 'kit/start.js', 'return pagesOf(boxes, gap, room);', 'return pagesOf(boxes, gap, room + 90);'],
